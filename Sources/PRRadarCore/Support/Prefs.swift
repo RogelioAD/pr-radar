@@ -632,12 +632,15 @@ public enum Prefs {
     /// rates: a busy pull request produces more comments in a morning than you
     /// get review requests in a month, and one shared 400-entry window would
     /// let the comments evict the pings.
-    public static var seenComments: Set<String> {
-        get { Set(defaults.stringArray(forKey: Key.seenComments) ?? []) }
-        set {
-            let trimmed = newValue.count > 600 ? Set(newValue.prefix(600)) : newValue
-            defaults.set(Array(trimmed), forKey: Key.seenComments)
-        }
+    ///
+    /// Ordered rather than a bare set, and trimmed by `SeenKeys` rather than
+    /// here — see that type for why the *choice* of what to evict is the whole
+    /// of this store's correctness. An order written into the plist also means
+    /// the queue survives a relaunch, which a set reconstructed from an array
+    /// never did.
+    public static var seenComments: SeenKeys {
+        get { SeenKeys(defaults.stringArray(forKey: Key.seenComments) ?? [], cap: 600) }
+        set { defaults.set(newValue.keys, forKey: Key.seenComments) }
     }
 
     // MARK: - The plain-English lens
@@ -730,12 +733,13 @@ public enum Prefs {
         }
     }
 
-    public static var seenPings: Set<String> {
-        get { Set(defaults.stringArray(forKey: Key.seenPings) ?? []) }
-        set {
-            // Keep this from growing without bound across months of use.
-            let trimmed = newValue.count > 400 ? Set(newValue.prefix(400)) : newValue
-            defaults.set(Array(trimmed), forKey: Key.seenPings)
-        }
+    /// Review requests already announced, by `ReviewItem.pingKey`.
+    ///
+    /// Kept from growing without bound across months of use, and kept in order
+    /// for the same reason `seenComments` is: the ceiling is only safe if what
+    /// it drops is something no longer being asked of you.
+    public static var seenPings: SeenKeys {
+        get { SeenKeys(defaults.stringArray(forKey: Key.seenPings) ?? [], cap: 400) }
+        set { defaults.set(newValue.keys, forKey: Key.seenPings) }
     }
 }

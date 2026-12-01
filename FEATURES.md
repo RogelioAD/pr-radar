@@ -2168,6 +2168,25 @@ is the only one allowed to break through as time-sensitive.
 Two switches in Settings: the feature, and whether bots count. Both default on,
 and the first run seeds silently like the review list's does.
 
+Both seen-lists have a ceiling, and **what a full one drops is the part that
+decides whether any of this works.** They were sets, trimmed by taking the
+first 600 — and a set has no order, so that evicted by hash position: an entry
+picked at random, and the same entry on every save, because a seeded hash is
+stable within a run. An arbitrary eviction is only harmless if the key it takes
+is dead. Take a live one — an approval on a pull request still open — and the
+next poll finds it missing, announces it, saves, evicts it again, and the same
+banner returns every minute until that PR is merged. The store built to say a
+thing once said one thing sixty times an hour.
+
+So they are ordered now, oldest first, and they promise something stronger than
+a ceiling: **everything currently visible is handed over on every poll, and
+nothing handed over can be evicted to make room.** A key only becomes eligible
+to be forgotten once the thing it names has left the feed, and a key that has
+left the feed can no longer be announced — which takes eviction out of the set
+of things that can cause a notification at all, whatever the ceiling is. It is
+the merge watch's rule arriving late: there is no fixed size to forget the
+wrong half of.
+
 ---
 
 ## Update notifications

@@ -91,7 +91,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         // On a first run, seed the store silently rather than firing a burst
         // of notifications for a backlog the user already knows about.
         let isFirstRun = seen.isEmpty
-        for item in items { seen.insert(item.pingKey) }
+        // Every request currently being made, not just the new ones: that is
+        // what keeps a live key out of reach of the store's ceiling.
+        seen.remember(items.map(\.pingKey))
         Prefs.seenPings = seen
         guard !isFirstRun else { return false }
 
@@ -129,8 +131,10 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         let isFirstRun = seen.isEmpty
         // Everything currently visible is marked seen, not just what fired.
         // A comment filtered out by the bot switch must not arrive in a burst
-        // the moment that switch is turned back on.
-        for comment in all { seen.insert(comment.id) }
+        // the moment that switch is turned back on — and handing the whole
+        // visible set over is also what makes the store's ceiling safe, since
+        // nothing still on screen can be evicted to make room.
+        seen.remember(all.map(\.id))
         Prefs.seenComments = seen
         guard !isFirstRun else { return false }
 
