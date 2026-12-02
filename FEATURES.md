@@ -992,6 +992,160 @@ dimmest rung of any accent.
 | **Dasher** | a reindeer. You know which part of him takes the colour |
 | **Nick** | Santa; the bobble on his hat and his nose carry the mood, and his sweep crosses him twice |
 
+**Marvel** — four, and undated. The shelves before it are seasonal and there
+will be another December; this one is a publisher. It was called Spider-Verse
+for exactly as long as it held only Spider-Man; Doom is a Fantastic Four
+villain, and a shelf titled for one character's corner that holds somebody
+from another is a label doing the opposite of its job. It is also the first
+shelf that is **traced rather than drawn**: the art was supplied as sprite
+sheets and imported through `Scripts/trace.py`, which is why all four are
+`mirrored: false` — the stances are asymmetric on purpose and folding one in
+half to satisfy the symmetry tests would destroy the pose the art was supplied
+for.
+
+The two Spider-Men were revamped once, onto a second pair of sheets, and what
+that bought is the thing worth recording:
+
+- **Both sheets are indexed pixel art**, 19 colours and 14, each on a flat
+  green page with no anti-aliasing anywhere. So both are traced by exact
+  table, the way Doom and Cyclops are: each colour the artist chose gets a
+  slot, nothing is inferred, and a sheet that changes raises a `KeyError`
+  rather than quietly looking slightly wrong.
+- **Red takes the ramp because red arrives as six tones**, and the ramp has
+  exactly six rungs. The split is near even — 1,597 red pixels against 1,722
+  blue — so the tie goes to the side that lands exactly. It is the one mapping
+  in the file that is exact on both sides at once.
+- **The blue is where the loss is.** The palette owns four cool slots and two
+  of them are the same darkness, so five blues come back as three: `visor` for
+  the deepest, `visorLit` for the two mid tones, `azure` for the two lightest.
+  That is still three times what the suit had before, when every blue pixel on
+  him was one flat `azure` and his legs read as a cut-out.
+- **The symbiote is the easy one.** He is one hue top to bottom, so his four
+  near-blacks and the two greys above them are six rungs with nothing to
+  collapse — the opposite of the red suit's problem, and no chosen ramp
+  needed. His spider stays white, on `light` and `silver`.
+- **Neither has eye boxes.** The lenses are drawn, so painting the app's own
+  eyes over them would give a pupil to a character who has none. This is
+  Pine's path, reached from the other direction: the blink goes to the tell.
+
+The tell is the **spider sense**, and the revamp is what made it honest. It
+had been the one part of these two that was *not* on the sheet: the chest
+spider was tried first and fails on the symbiote, whose spider is white, and
+the lenses were tried second and `drawEye` paints over them. So the sense was
+authored — an entire pass computing three strokes a side off a head ellipse,
+with angles, a reach, a step and a rule about never painting over the figure,
+inventing the one feature the character is read by.
+
+These sheets come with it drawn, in three yellows above the head. The pass is
+gone. What it was approximating is now just two more rows of the colour table.
+
+Fitting them is decided by the sense rather than by the body, which is new.
+At 127 rows of figure — Doom's and Cyclops's number — the strokes push the
+total to 146 and the top ray loses its tip. 125 rows of body puts the topmost
+ray on row 0 and the soles on row 143, nothing clipped and nothing spare; two
+rows of height is not a difference anybody sees on a shelf, and a cropped tell
+is.
+
+| **Spidey** | the red and blues. The sense round his head is the tell, and his idle is that sense pinging outward — nearest the skull first, the tips last |
+| **Symbiote** | the black suit. The same sense and the same pose, with the white spider left white |
+
+**Doom** is the one that proves the rule the others only hint at: *the best
+tell is the one already on the costume.*
+
+Three sheets went by before the one he is on. The first had his arms folded
+and no tell at all, which cost an unfolded forearm painted out in the shade
+rung of his own cloak, a vambrace tiled from a patch of his real armour, a
+gauntlet with an outline break at the wrist so it read as a fist, and three
+goes at a flame to put in it. The second was a comic page with him already
+mid-blast, arm out, three beams leaving his hand — a free tell, at the price
+of a figure two thirds of everyone else's height, because the beams and the
+body together do not fit a 96-column frame. The third stood him still again
+and put the tell back on his belt, where it had been all along.
+
+The fourth is the revamp, and it is better art by every measure except the one
+a tracer cares about: it arrived as a **JPEG**, 24,128 distinct colours for a
+drawing made of about eighteen. Everything else on this shelf is traced by
+exact table against a sheet that still has its own colours. His palette had to
+be **recovered** instead — the mean of every 4-pixel block over the figure,
+clustered at a radius of 34 — and each cell then takes the mode of the nearest
+recovered colour across everything it covers.
+
+That works here and could not have worked on the comic page, for one reason:
+this figure is 641 source rows going into 127 cells, so a cell is five pixels
+across and two dozen votes decide it. Ringing loses every one of those votes.
+The comic page was being scaled *up*, where there are no votes to count —
+which is why no amount of filtering ever made it clean.
+
+Two of the recovered clusters turned out not to be colours anybody drew.
+`(14, 85, 21)` is the halo where the figure meets the green page — 100% of it
+touches the page, which is how it was identified — so it is listed as page and
+the halo snaps to it and is dropped. The other two were blends of gold against
+teal, 31 and 16 blocks, and they are simply left out: a pixel that was never a
+colour snaps to the nearest one that was, and over two dozen votes it never
+wins.
+
+Three more things his sheet decided:
+
+- **The teal takes the ramp and the armour takes the greyscale**, which is the
+  reverse of what the pixel counts suggest. The armour arrives as eight tones
+  against the cloak's four, so by weight it should have the six rungs. But the
+  ramp is the only thing in this palette that can hold an arbitrary colour,
+  and teal is a colour the palette does not otherwise own — no cyan, no
+  green-blue, nothing between `visorLit` and `azure`. Put the armour on the
+  ramp and the cloak, which is the biggest shape on him and the one anybody
+  names him by, comes back navy. The armour loses its lavender cast in the
+  trade and reads as steel with a violet mid-tone, which is the version of
+  Doom everybody draws anyway.
+- **`violet` goes on the lighter of the two mid tones, not the darker**, and
+  that was settled by rendering all three combinations against the sheet. It
+  is the only lavender in the palette and it is a vivid one; on the darker
+  tone the shadow down each greave reads as a purple line drawn *on* the
+  armour rather than as the side of it turning away.
+- **He fits the standard frame**, which nothing else on this shelf manages
+  except the Spider-Men. 429 x 641 is an aspect of 0.669 against the cell's
+  0.667. Arms folded and the cape hanging rather than sweeping: for once
+  there is no overhang to pay for, so no wider frame and no `figureWidth`.
+
+The portrait crop stops at 48 rows — hood, mask and the collar clasps under
+the chin, 46 of his 185 tell cells. The belt carries the other 139, and the
+badge, which draws the whole sprite, is where a mood is read.
+
+| | |
+|---|---|
+| **Doom** | the gold at his belt and collar is the tell. The only one whose palette had to be measured back out of a JPEG |
+| **Cyclops** | the optic blast is the tell. The only one where what he is famous for and what the app needed were already the same object |
+
+**Cyclops** came off the *X-Men: Mutant Apocalypse* rip (credited on the sheet
+to Cabanaman), and he is the easy one — every other character on this shelf
+needed somebody to decide what carries a mood, and his blast was already
+drawn, already leaving his head in a straight line, already the thing anybody
+would point at. The idle the other three share is a wave travelling outward
+from the tell's origin; on Cyclops that is simply the beam.
+
+Two things are worth recording about him:
+
+- **The pose was traced from the sheet, not from the crop of it.** The pose
+  picked out was saved as a separate file, and that file had been through a
+  lossy re-save on the way — 2,469 distinct colours in a 79x78 image, against
+  289 in the whole 800x600 sheet. The damage is not subtle: a haze of orange
+  speckle over the silhouette and every hard edge softened. A 56-cell shape
+  match scores 0.73 against one cell of the sheet and nothing else comes
+  close, so the same drawing was still there undamaged and that is what the
+  trace reads. Tracing the crop would have meant rebuilding by threshold what
+  the sheet still has exactly.
+- **The blues take the ramp, the golds take the fixed warm slots.** That is
+  Spider-Man's rule on a costume more evenly split than his — 692 gold pixels
+  against 574 blue — and it goes to the blue because five blue tones are a
+  real ramp. The five golds have four warm slots between them, so the two
+  darkest, which are the shading and the gold's own olive outline, fall to
+  `ink` and `outline`: nothing warm in this palette sits below `bronzeShade`
+  at 0.41, and the alternative is two mid-golds pretending to be one.
+
+One consequence to live with: his suit is blue and `running` is blue, so in
+the quiet state the blast comes out the same colour as the costume. It still
+reads, because the beam hangs in empty space rather than over him — but it is
+the one mood where he does not look like he is firing something.
+
 ### The mascot room
 
 The **smiling face in the footer** opens a room of the whole cast, four to a

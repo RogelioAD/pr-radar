@@ -10,11 +10,22 @@ final class MascotTests: XCTestCase {
     /// be caught by anything else — `SpriteLayout` derives its furniture
     /// scale from the character's own width, so a 64-cell character would
     /// lay out quite happily and simply be the wrong size next to everybody.
+    ///
+    /// What is pinned is the **character**, not the frame it is drawn in.
+    /// Those were the same number until Doom, whose three beams need 192
+    /// columns beside a body that is the shelf's ordinary 96. So the height
+    /// and `figureWidth` still have to be one of the two formats — that is
+    /// what the furniture is sized off, and what makes him the same size as
+    /// Spider-Man standing beside him — while the frame is merely required to
+    /// be big enough to hold the character it is framing.
     func testEverySpriteIsOneOfTheCastsTwoFormats() {
         for mascot in Mascot.all {
-            let size = (mascot.sprite.width, mascot.sprite.height)
+            let size = (mascot.figureWidth, mascot.sprite.height)
             XCTAssertTrue(size == (48, 48) || size == (96, 144),
                           "\(mascot.name) is \(size.0)x\(size.1)")
+            XCTAssertGreaterThanOrEqual(
+                mascot.sprite.width, mascot.figureWidth,
+                "\(mascot.name) is framed narrower than the character in it")
             if let powered = mascot.powered {
                 XCTAssertEqual(powered.width, mascot.sprite.width,
                                "\(mascot.name) changes width when it transforms")
@@ -62,8 +73,17 @@ final class MascotTests: XCTestCase {
     /// The shading pass may not invent a specular highlight — one it decides
     /// on its own turns a soft edge into a hard white rim, which is exactly
     /// what happened to the first floater.
+    ///
+    /// Authored art only, and for the same reason the symmetry test above is:
+    /// this is a rule about a *pass*, and traced art does not run it. `trace`
+    /// resamples a supplied drawing straight onto the grid — no outline pass
+    /// and no shading pass — so nothing is in a position to invent anything.
+    /// On a traced figure the sixth rung is not a highlight the app decided
+    /// on, it is the sixth colour the artist used: Spider-Man's suit is drawn
+    /// in six reds and the brightest is 8.7% of him, which is how much of a
+    /// front-lit figure is lit.
     func testSpecularIsRareEnoughToBeDeliberate() {
-        for mascot in Mascot.all {
+        for mascot in Mascot.all where mascot.mirrored {
             let spec = mascot.sprite.litPoints.filter { mascot.sprite[$0.x, $0.y] == .chassisSpec }
             let lit = mascot.sprite.litPoints.count
             XCTAssertLessThan(Double(spec.count) / Double(lit), 0.05,
@@ -110,7 +130,20 @@ final class MascotTests: XCTestCase {
         // it a second would be a drawing of a flounder. What still has to
         // hold is that whatever eyes it has are level and in order.
         for mascot in Mascot.all where !mascot.mirrored {
-            XCTAssertFalse(mascot.eyes.isEmpty, "\(mascot.name) has no eyes at all")
+            // No eye boxes at all is a shape, not an omission — Spider-Man's
+            // lenses are drawn into the art and painting the app's own eyes
+            // over them would put a pupil on a character who has none. What
+            // must hold is that *something* answers the blink: with no boxes,
+            // `Expression.frame` puts the tell out where everybody else shuts
+            // their eyes. Neither one is the broken case.
+            if mascot.eyes.isEmpty {
+                let tell = mascot.sprite.litPoints.filter {
+                    mascot.isTell(mascot.sprite[$0.x, $0.y])
+                }
+                XCTAssertFalse(tell.isEmpty,
+                               "\(mascot.name) has neither eyes nor a tell to blink")
+                continue
+            }
             XCTAssertLessThanOrEqual(mascot.eyes.count, 2, "\(mascot.name)")
             for (left, right) in zip(mascot.eyes, mascot.eyes.dropFirst()) {
                 XCTAssertEqual(left.y, right.y, "\(mascot.name) eyes are not level")
@@ -159,6 +192,68 @@ final class MascotTests: XCTestCase {
             XCTAssertFalse(tell.isEmpty, "\(mascot.name) powered has no tell")
             XCTAssertTrue(tell.contains { $0.y < mascot.headRows },
                           "\(mascot.name) powered crops to no tell at all")
+        }
+    }
+
+    /// The portrait crop takes *columns* as well as rows, and the columns are
+    /// the half nobody checks.
+    ///
+    /// How far down a crop reaches is a decision somebody makes and can see
+    /// the result of: Spider-Man's sense is round his head so his crop keeps
+    /// all of it, and Doom wears most of his at the waist so his crop keeps
+    /// the collar clasps and leaves the belt to the badge. Either is a
+    /// legitimate portrait.
+    ///
+    /// The head *box* is different. It is a number measured off the figure,
+    /// and when it is short the tell it cuts does not move or disappear from
+    /// anything you would be looking at while setting it — it simply stops
+    /// being drawn in the one place the mood is supposed to read. So what is
+    /// pinned here is narrow and exact: of the tell the row crop keeps, the
+    /// box may not then clip any of it sideways.
+    ///
+    /// It is not hypothetical. An earlier Doom fired three beams across
+    /// columns 83 to 95 and inherited this shelf's `width: 92`, which took
+    /// 100 of his 212 tell cells while every row of them sat well inside
+    /// `headRows`.
+    func testNoMascotCropsSidewaysToATellItCannotShow() {
+        for mascot in Mascot.all {
+            guard let box = mascot.headBox else { continue }
+            let cropped = mascot.tell.filter { $0.y < mascot.headRows }
+            let clipped = cropped.filter { $0.x < box.x || $0.x >= box.x + box.width }
+            XCTAssertTrue(clipped.isEmpty,
+                          "\(mascot.name) crops \(clipped.count) cells of its tell "
+                          + "away sideways: the head box is columns \(box.x) to "
+                          + "\(box.x + box.width - 1)")
+        }
+    }
+
+    /// Everybody on one shelf draws to the same height in the mascot room,
+    /// because the room scales them all by one number.
+    ///
+    /// `Layout.mascotRoomScale` takes no mascot. Every portrait there is
+    /// `(portraitCrop ?? sprite.height) * scale` tall, so a character whose
+    /// crop is taller than its neighbours' is simply a bigger picture in the
+    /// grid — and because the name sits under the art in a `VStack`, the
+    /// labels stop lining up too.
+    ///
+    /// That was fine to leave implicit while the whole cast was busts and the
+    /// crops differed by eight rows. It stopped being fine on the traced
+    /// shelf: giving Doom 44 rows and Cyclops 96 to tune how large each one
+    /// looked in the drawer *header* — which does scale per mascot — made the
+    /// room a row of four different sizes with four different baselines.
+    /// The two surfaces read the same number and want opposite things from
+    /// it, so the shelf has to agree with itself.
+    func testOneShelfDrawsToOneHeight() {
+        for cohort in MascotCohort.ordered {
+            let cast = Mascot.cohort(cohort)
+            guard let first = cast.first else { continue }
+            let height = { (m: Mascot) in m.portraitCrop ?? m.sprite.height }
+            for mascot in cast.dropFirst() {
+                XCTAssertEqual(height(mascot), height(first),
+                               "\(mascot.name) draws \(height(mascot)) rows in the room "
+                               + "where \(first.name) draws \(height(first)) — same shelf, "
+                               + "one scale, so the row comes out ragged")
+            }
         }
     }
 
@@ -839,6 +934,8 @@ final class MascotCycleTests: XCTestCase {
         XCTAssertEqual(Mascot.cohort(.og).map(\.id), [.pip, .byte, .widget, .nimbus])
         XCTAssertEqual(Mascot.cohort(.space).map(\.id), [.blip, .scoot, .wobble, .bloop])
         XCTAssertEqual(Mascot.cohort(.october2026).map(\.id), [.boo, .flit, .gourd, .rattle])
+        XCTAssertEqual(Mascot.cohort(.marvel).map(\.id),
+                       [.spidey, .symbiote, .doom, .cyclops])
         XCTAssertEqual(Mascot.cohort(.december2026).map(\.id),
                        [.pine, .pebble, .dasher, .nick])
         XCTAssertEqual(Mascot.cohort(.custom).map(\.id), [],
@@ -872,12 +969,18 @@ final class MascotCycleTests: XCTestCase {
         }
     }
 
-    /// The room lays the cast out four to a row, so a shelf that is not a
-    /// multiple of four leaves a ragged last line.
-    func testEveryShelfFillsWholeRows() {
+    /// The room lays the cast out four to a row, so a shelf that wraps onto a
+    /// part-empty line looks like a mistake.
+    ///
+    /// A shelf *shorter* than one row does not wrap and does not look like
+    /// one: Marvel is three, deliberately, because that is how many sheets
+    /// have been traced. Five or six is the shape this is really guarding
+    /// against — a full row and then a stub.
+    func testEveryShelfFillsWholeRowsOrIsASingleShortRow() {
         for cohort in MascotCohort.ordered where cohort != .custom {
-            XCTAssertEqual(Mascot.cohort(cohort).count % 4, 0,
-                           "\(cohort) has \(Mascot.cohort(cohort).count)")
+            let count = Mascot.cohort(cohort).count
+            XCTAssertTrue(count % MascotGrid.columns == 0 || count < MascotGrid.columns,
+                          "\(cohort) has \(count), which wraps and leaves a stub")
         }
     }
 

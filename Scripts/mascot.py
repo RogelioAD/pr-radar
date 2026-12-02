@@ -369,7 +369,23 @@ def png(path, rows, ramp, scale=7, pad=3, bg=(0.11, 0.12, 0.14),
              # suit needs warm tones that are nobody's chassis.
              'o': (.937, .757, .259), 'n': (.706, .514, .114),
              'z': (.843, .561, .341), 'x': (.604, .373, .204),
-             'e': (.804, .831, .878), 'm': (.561, .592, .651)}
+             'e': (.804, .831, .878), 'm': (.561, .592, .651),
+             # `shade` and `violet`, which the traced Doom's plate armour
+             # needs: eight lavender tones go onto seven greyscale slots and
+             # two of them had never been drawn here either. Without them his
+             # legs preview as outlines with nothing inside.
+             'd': (.561, .592, .639), 'y': (.631, .439, .867),
+             # `ink` was never in this table because nothing authored here
+             # reaches for it — the drawings in this file close their shapes
+             # with `outline`. Doom's steel does: it is the only tone between
+             # silver-shade and black, and without it his armour previews as
+             # holes.
+             't': (.157, .169, .196),
+             # Azure is in the Swift alphabet as a motif hue and was never in
+             # this table, because nothing drawn here had reached for it. The
+             # traced Spider-Man suit does: it is the one mid-blue the palette
+             # owns, and without it the preview renders his legs as holes.
+             'u': (.329, .580, .925)}
     order = 'DSBHWX'
 
     # Sized off the art rather than off a constant. It was 48 squared for as

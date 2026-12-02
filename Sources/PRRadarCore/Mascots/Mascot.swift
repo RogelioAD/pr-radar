@@ -68,6 +68,15 @@ public enum SweepKind: Sendable {
     /// A band crossing a body from one side to the other — twice a cycle,
     /// because the second pass is the one that is checking.
     case tally
+    /// A flare running outward from wherever a character's tell radiates:
+    /// Spider-Man's sense leaving the skull, Doom's aura leaving the fist.
+    ///
+    /// Its own kind rather than borrowing `psi`, whose rings are drawn for a
+    /// 48-cell bust and centre themselves on the body. On a full-length figure
+    /// that puts them round his knees, which is not where anybody senses
+    /// anything — and for Doom it would be halfway down the cloak rather than
+    /// at the hand he is holding out.
+    case radiate
 }
 
 /// Which section of the mascot room a character belongs to.
@@ -94,6 +103,20 @@ public enum MascotCohort: String, CaseIterable, Sendable {
     /// The Christmas four. Dated for the same reason as October's, and like
     /// October's they stay on the shelf in March.
     case december2026
+    /// The traced shelf: art supplied as sprite sheets rather than authored
+    /// in `Scripts/mascot.py`.
+    ///
+    /// Undated, unlike the two before it, and that is the honest name rather
+    /// than a tidy one. October's and December's are dated because they are
+    /// seasonal and there will be another December; this shelf is a publisher,
+    /// not a month, and `december2026` is already taken by the Christmas four.
+    ///
+    /// It was `spiderverse` for exactly as long as it held only Spider-Man.
+    /// Doom is a Fantastic Four villain, and a shelf titled for one character's
+    /// corner that holds somebody from another is a label doing the opposite of
+    /// its job. `Art/` already carries the Torch and the Invisible Woman for
+    /// the same shelf.
+    case marvel
     /// Anything this build did not ship. A fork's own.
     case custom
 
@@ -105,13 +128,15 @@ public enum MascotCohort: String, CaseIterable, Sendable {
         case .space:       return "Out of this World"
         case .october2026: return "October 2026"
         case .december2026: return "December 2026"
+        case .marvel:      return "Marvel"
         case .custom:      return nil
         }
     }
 
     /// Ordered as the room stacks them: oldest first, yours last.
     public static let ordered: [MascotCohort] = [.og, .space, .october2026,
-                                                .december2026, .custom]
+                                                .december2026, .marvel,
+                                                .custom]
 }
 
 public enum MascotID: String, CaseIterable, Sendable {
@@ -122,6 +147,9 @@ public enum MascotID: String, CaseIterable, Sendable {
     case blip, scoot, wobble, bloop
     case boo, flit, gourd, rattle
     case pine, pebble, dasher, nick
+    /// The traced ones. Full-length figures rather than busts, which is what
+    /// `headBox` exists to say.
+    case spidey, symbiote, doom, cyclops
 
     /// The picker, for anyone who finds it by clicking: each character in
     /// turn, then off, then round again.
@@ -217,6 +245,26 @@ public struct Mascot: Identifiable, Sendable, Equatable {
     /// a fork that has never heard of this gets.
     public let headBox: HeadBox?
 
+    /// How wide the *character* is, when that is not how wide its frame is.
+    ///
+    /// `SpriteLayout` sizes the furniture around a mascot — the mood mark, the
+    /// counter chips — at a sixteenth of this, so that everything keeps its
+    /// proportions whatever the cast is drawn at. Reading it straight off the
+    /// sprite was right for as long as a sprite was a figure in a box, and
+    /// every character before Doom is one.
+    ///
+    /// Doom is a figure *and* what he is firing. His frame is 192 columns so
+    /// that three bolts fit beside a full-size body; the body itself is the
+    /// same 96 as everybody's. Left to the sprite, a sixteenth of his frame is
+    /// 12, which both doubles his mood mark against the rest of the shelf and
+    /// falls off the end of the enlargement ladder in `furniture` — there is a
+    /// case for 3 and a case for 6 — so the mark stopped being enlarged at all
+    /// and came back at an eighth of its proper size.
+    ///
+    /// Defaulted to the sprite's own width, which keeps every existing
+    /// character and every fork's exactly as it was.
+    public let figureWidth: Int
+
     /// The columns a head crop keeps. A struct rather than a tuple because
     /// `Mascot` is `Equatable` and a stored tuple is not something the
     /// compiler will synthesise that for.
@@ -240,6 +288,17 @@ public struct Mascot: Identifiable, Sendable, Equatable {
     public let eyeSize: Int
     /// What a lit eye pixel is drawn in.
     public let eyeInk: Slot
+    /// What a *faceless* character's tell flares to when it would widen its
+    /// eyes — see `Expression.unlit`.
+    ///
+    /// `light` for a character whose tell is lamps: a bulb startled is a bulb
+    /// brighter than lit, and white is brighter than any tint. Wrong for a
+    /// tell that is a substance rather than a lamp. Doom's flame went white in
+    /// the alarmed state and read as a puff of smoke in his fist — the one
+    /// state where the app most wants to be shouting, and the character
+    /// stopped being on fire. Those flare to `accent` instead, which is the
+    /// same colour burning harder.
+    public let flare: Slot
     /// How this one sweeps. Declared, not derived: deriving the axis from the
     /// shape of the glass collapsed three different sweeps into one beam.
     public let sweep: SweepKind
@@ -278,12 +337,14 @@ public struct Mascot: Identifiable, Sendable, Equatable {
     public init(id: MascotID, name: String, tellName: String, blurb: String,
                 sprite: Sprite, eyes: [Point], eyeSize: Int, eyeInk: Slot,
                 sweep: SweepKind, ramp: ChassisRamp, headRows: Int,
+                flare: Slot = .light,
                 cohort: MascotCohort = .custom, bobScale: Int = 1,
                 breathes: Bool = false, mirrored: Bool = true,
                 powered: Sprite? = nil,
                 poweredFace: Face? = nil,
                 poweredRamp: ChassisRamp? = nil,
-                headBox: HeadBox? = nil) {
+                headBox: HeadBox? = nil,
+                figureWidth: Int? = nil) {
         self.powered = powered
         self.poweredFace = poweredFace
         self.poweredRamp = poweredRamp
@@ -296,6 +357,7 @@ public struct Mascot: Identifiable, Sendable, Equatable {
         self.eyes = eyes
         self.eyeSize = eyeSize
         self.eyeInk = eyeInk
+        self.flare = flare
         self.sweep = sweep
         self.ramp = ramp
         self.headRows = headRows
@@ -303,6 +365,7 @@ public struct Mascot: Identifiable, Sendable, Equatable {
         self.bobScale = bobScale
         self.breathes = breathes
         self.mirrored = mirrored
+        self.figureWidth = figureWidth ?? sprite.width
     }
 
     /// The row the fire leaves by: just under the coal in his throat.
@@ -1334,7 +1397,8 @@ extension Mascot {
     public static let all: [Mascot] = [pip, byte, widget, nimbus,
                                        blip, scoot, wobble, bloop,
                                        boo, flit, gourd, rattle,
-                                       pine, pebble, dasher, nick]
+                                       pine, pebble, dasher, nick,
+                                       spidey, symbiote, doom, cyclops]
 
     /// The characters on one shelf, in cast order.
     public static func cohort(_ cohort: MascotCohort) -> [Mascot] {

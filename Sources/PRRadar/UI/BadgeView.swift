@@ -52,7 +52,16 @@ struct BadgeView: View {
                                 ? .neutral : state.worstStaleness.health,
                             readyToMerge: state.myPRsReadyToMerge),
                           tempo: tempo,
-                          halo: true,
+                          // No halo. It was there to carry the badge over a
+                          // desktop the app is not allowed to sample — white
+                          // rim outside, dark outline inside, so the
+                          // silhouette held both poles of contrast against any
+                          // wallpaper. It also traced every notch of the
+                          // silhouette, which on a full-length figure means
+                          // outlining the gap under an arm and every stroke of
+                          // a spider sense. The drop shadow still separates him
+                          // from the desktop.
+                          halo: false,
                           shadow: true)
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .onHover { hovering in

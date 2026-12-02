@@ -91,7 +91,9 @@ func draw(_ layout: SpriteLayout, in rect: NSRect, cell: CGFloat, dark: Bool) {
     }
 
     NSGraphicsContext.current?.shouldAntialias = false
-    for point in layout.halo() { fill(point.x, point.y, NSColor(SpritePalette.halo)) }
+    // No halo, matching the badge. A preview that draws one is a preview of
+    // something the app does not display.
+    _ = layout
 
     for layer in layout.layers {
         let tint = layer.accent.rgb

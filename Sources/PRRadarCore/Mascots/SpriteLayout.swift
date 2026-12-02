@@ -37,8 +37,12 @@ public struct SpriteLayout: Sendable {
     // in step with every drawing — the kind of pair that silently drifts. One
     // unit is a sixteenth of the character's width, so the furniture around it
     // keeps its old proportions whatever the cast is drawn at.
+    //
+    // The *character's* width rather than the sprite's, which were the same
+    // number until Doom's frame had to hold three beams as well as a body.
+    // See `Mascot.figureWidth`.
     public static func unit(for mascot: Mascot) -> Int {
-        max(1, mascot.sprite.width / 16)
+        max(1, mascot.figureWidth / 16)
     }
     /// Gap between the character's feet and the chip row, in units.
     public static let chipGapUnits = 2

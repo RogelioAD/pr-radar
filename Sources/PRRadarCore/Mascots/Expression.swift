@@ -113,7 +113,7 @@ extension Mascot {
         let tone: Slot?
         switch pattern {
         case .open:   tone = nil
-        case .wide:   tone = .light
+        case .wide:   tone = flare
         case .glance: tone = .accentMid
         case .shut:   tone = .accentDim
         // Not dim but *off*, in a rung of the body — the one state where the
@@ -335,6 +335,26 @@ extension Mascot {
             repaintAccent(&grid, x: 30..<42, y: 27..<30,
                           with: f % 6 < 3 ? .accent : .accentDim)
 
+        case .spidey, .symbiote, .doom, .cyclops:
+            // The tell, pinging outward from wherever it radiates. A wave
+            // rather than a flat pulse: what is nearest the source brightens
+            // first and the far edge last, which is the direction the thing is
+            // supposed to travel. It is also the whole of their idle — these
+            // are traced art and do not move otherwise, so if this stopped,
+            // they would be posters.
+            //
+            // Cyclops gets it for free and most literally of the four. His
+            // origin is the visor and his tell is a beam leaving it in a
+            // straight line, so the wave this draws is the blast travelling —
+            // which is what the other three are borrowing the look of.
+            let origin = Mascot.tellOrigin(id)
+            for point in grid.litPoints where isTell(grid[point.x, point.y]) {
+                let dx = Double(point.x - origin.x), dy = Double(point.y - origin.y)
+                let step = Int((dx * dx + dy * dy).squareRoot() / 4)
+                let phase = (((step - f / 2) % 3) + 3) % 3
+                grid.plot(point.x, point.y,
+                          [Slot.accent, .accentMid, .accentDim][phase])
+            }
         case .nimbus:
             repaintAccent(&grid, x: 0..<grid.width, y: 23..<28,
                           with: f % 10 < 5 ? .accent : .accentDim)
@@ -499,6 +519,25 @@ extension Mascot {
         case .flurry:  snow(&grid, frame: frame)
         case .tines:   antlers(&grid, frame: frame)
         case .tally:   list(&grid, frame: frame)
+        case .radiate: radiate(&grid, frame: frame)
+        }
+    }
+
+    /// The traced shelf's sweep: the tell actually going off.
+    ///
+    /// One bright band travelling outward per cycle, rather than the idle's
+    /// slow three-step roll. Measured from `tellOrigin` rather than from the
+    /// middle of the art: the spider sense radiates from the skull and Doom's
+    /// aura from his fist, and a front measured off the sprite's centre would
+    /// cross either of them sideways.
+    private func radiate(_ grid: inout Sprite, frame: Int) {
+        let front = Double(abs(frame) % 14) * 4
+        let origin = Mascot.tellOrigin(id)
+        for point in grid.litPoints where isTell(grid[point.x, point.y]) {
+            let dx = Double(point.x - origin.x), dy = Double(point.y - origin.y)
+            let gap = abs((dx * dx + dy * dy).squareRoot() - front)
+            grid.plot(point.x, point.y,
+                      gap < 5 ? .accent : (gap < 10 ? .accentMid : .accentDim))
         }
     }
 

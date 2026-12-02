@@ -5,8 +5,8 @@ import XCTest
 final class NewCastNoticeTests: XCTestCase {
 
     func testItAnnouncesTheNewestBuiltInCohort() {
-        XCTAssertEqual(NewCastNotice.cohort, .december2026)
-        XCTAssertEqual(NewCastNotice.visitors, [.pine, .pebble, .dasher, .nick])
+        XCTAssertEqual(NewCastNotice.cohort, .marvel)
+        XCTAssertEqual(NewCastNotice.visitors, [.spidey, .symbiote, .doom, .cyclops])
     }
 
     /// Never the custom shelf. A fork's own characters are not news to the
@@ -28,6 +28,7 @@ final class NewCastNoticeTests: XCTestCase {
         XCTAssertTrue(NewCastNotice.shouldShow(acknowledged: MascotCohort.og.rawValue))
         XCTAssertTrue(NewCastNotice.shouldShow(acknowledged: MascotCohort.space.rawValue))
         XCTAssertTrue(NewCastNotice.shouldShow(acknowledged: MascotCohort.october2026.rawValue))
+        XCTAssertTrue(NewCastNotice.shouldShow(acknowledged: MascotCohort.december2026.rawValue))
     }
 
     /// The other direction, and the one a removed cohort creates: somebody
@@ -48,7 +49,7 @@ final class NewCastNoticeTests: XCTestCase {
     /// The heading is the shelf's own title, so the banner and the room it
     /// points at cannot disagree about what the group is called.
     func testTheHeadlineIsTheShelfsOwnTitle() {
-        XCTAssertEqual(NewCastNotice.headline, MascotCohort.december2026.title)
+        XCTAssertEqual(NewCastNotice.headline, MascotCohort.marvel.title)
     }
 
     func testNamesReadAsASentence() {

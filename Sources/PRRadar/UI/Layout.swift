@@ -323,11 +323,17 @@ enum Layout {
     /// size lands between two of them. Storing what was *drawn* rather than
     /// what was asked for is what stops the badge drifting a few points every
     /// time it is resized and reopened.
-    /// Padding `SpriteCanvas` adds around a haloed, shadowed composition:
-    /// one cell of halo on the leading edge, one of halo plus one of shadow on
-    /// the trailing one.
-    private static let badgeLeadPadCells = 1
-    private static let badgeTrailPadCells = 2
+    /// Padding `SpriteCanvas` adds around the badge composition: nothing on
+    /// the leading edge and one cell of shadow on the trailing one.
+    ///
+    /// Both were one larger while the badge wore a halo, which added a cell on
+    /// each side. These have to track `SpriteView`'s own `leadingPad` and
+    /// `trailingPad` — the canvas sizes itself from those, and the corner grips
+    /// are placed from these. When the halo came off and only one of the two
+    /// followed, the grips sat a cell out from the art they were meant to be
+    /// on.
+    private static let badgeLeadPadCells = 0
+    private static let badgeTrailPadCells = 1
     private static let badgePadCells = badgeLeadPadCells + badgeTrailPadCells
 
     static func badgeSize(for layout: SpriteLayout, scale: CGFloat) -> CGSize {
@@ -345,17 +351,17 @@ enum Layout {
     /// Anything that has to line up with what the eye sees — the corner grips —
     /// needs this rather than the panel.
     ///
-    /// The halo and the shadow are drawn and so are counted: `contentBounds` is
-    /// the tight box around the lit cells, and both extend exactly one cell
-    /// past it.
+    /// The shadow is drawn and so is counted: `contentBounds` is the tight box
+    /// around the lit cells and the shadow extends exactly one cell past it on
+    /// the trailing side.
     static func badgeArtRect(for layout: SpriteLayout, scale: CGFloat) -> CGRect? {
         guard let content = layout.contentBounds else { return nil }
-        // Cell (x, y) lands at (x + lead) * scale; the halo starts one cell
-        // before that, which cancels the lead exactly.
+        // Cell (x, y) lands at (x + lead) * scale, and the lead is now zero.
+        // It was the halo that cancelled it before, by starting one cell early.
         return CGRect(x: CGFloat(content.origin.x) * scale,
                       y: CGFloat(content.origin.y) * scale,
-                      width: CGFloat(content.width + 2) * scale,
-                      height: CGFloat(content.height + 2) * scale)
+                      width: CGFloat(content.width + 1) * scale,
+                      height: CGFloat(content.height + 1) * scale)
     }
 
     /// The same, for the plain tile.
