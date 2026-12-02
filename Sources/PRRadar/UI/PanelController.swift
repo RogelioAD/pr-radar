@@ -235,6 +235,7 @@ final class PanelController {
         observeActivation()
         observeWidth()
         observeNotice()
+        observeMascot()
         applyFrame()
     }
 
@@ -287,6 +288,36 @@ final class PanelController {
                 Task { @MainActor in
                     guard let self, self.state.expanded else { return }
                     self.applyFrame(animated: true)
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Brings the badge back under the new character's size ceiling.
+    ///
+    /// Only the Hulk has one above the shelf's, so in practice this is the one
+    /// transition that does anything: leaving him at a size nobody else is
+    /// allowed to reach would hand Spider-Man a window-sized badge and a
+    /// slider whose far end sat halfway along it.
+    ///
+    /// Through `setBadgeSize` rather than by writing the number, because
+    /// setting it is only half of it — the panel is framed from that size and
+    /// has to be re-framed. Written into `AppState.mascot`'s `didSet` first,
+    /// where the art shrank and the window it sat in did not, until the next
+    /// poll happened to call `refreshBadgeSize`.
+    ///
+    /// One direction only. Choosing the Hulk raises what the badge *may* be
+    /// dragged to and resizes nothing: the gag is that you can make him
+    /// enormous, not that he arrives that way and has to be put back.
+    private func observeMascot() {
+        state.$mascot
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] mascot in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.setBadgeSize(Layout.badgeSizing(for: mascot)
+                        .clamp(self.state.badgeTileSize))
                 }
             }
             .store(in: &cancellables)
@@ -858,9 +889,8 @@ final class PanelController {
         let start = cornerDragOrigin
             ?? (tile: state.badgeTileSize, frame: badgeFrame, corner: corner)
         cornerDragOrigin = start
-        state.badgeTileSize = Layout.badgeSizing.tileSize(from: start.tile,
-                                                          corner: corner,
-                                                          delta: delta)
+        state.badgeTileSize = Layout.badgeSizing(for: state.mascot)
+            .tileSize(from: start.tile, corner: corner, delta: delta)
         let size = badgeSize
         badgeFrame = clamp(NSRect(
             origin: BadgeSizing.origin(dragging: corner, in: start.frame, newSize: size),
@@ -902,7 +932,7 @@ final class PanelController {
     /// does. A binding would have moved the readout and left the badge alone
     /// until something else happened to ask for a layout.
     func setBadgeSize(_ tile: CGFloat) {
-        let clamped = Layout.badgeSizing.clamp(tile)
+        let clamped = Layout.badgeSizing(for: state.mascot).clamp(tile)
         guard abs(clamped - state.badgeTileSize) >= 0.5 else { return }
         state.badgeTileSize = clamped
         refreshBadgeSize()

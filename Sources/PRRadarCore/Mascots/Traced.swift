@@ -66,6 +66,15 @@ import Foundation
 ///
 extension Mascot {
 
+    /// The per-column row offset that turns Iron Man's travelling band into
+    /// flame licks rather than a stripe. See the `.ironman` case in
+    /// `Expression.tic`.
+    ///
+    /// Twelve long against a band of three, so the pattern never lines up
+    /// with the band it is perturbing, and values of 0 to 2 so a column can
+    /// never jump more than one band.
+    public static let lick = [0, 2, 1, 0, 1, 2, 1, 0, 2, 1, 1, 0]
+
     /// Where a traced character's tell radiates from, in cells.
     ///
     /// `Expression` measures both the idle wave and the sweep from here rather
@@ -82,6 +91,21 @@ extension Mascot {
         case .spidey, .symbiote: return Point(50, 29)
         case .doom:    return Point(72, 35)
         case .cyclops: return Point(97, 18)
+        // His belt, measured off the sprite: the band runs columns 46 to
+        // 90 on rows 63 to 73, and a flare leaving its buckle crosses the
+        // widest part of him rather than running down a leg.
+        case .hulk:    return Point(68, 68)
+        // Mjolnir's face, measured off the sprite: columns 11 to 37 on
+        // rows 47 to 81. A flare leaving the hammer travels back up the
+        // arm, which is the direction the character throws it.
+        case .thor:    return Point(24, 64)
+        // The arc reactor, measured off the sprite: columns 87 to 92 on rows
+        // 22 to 26. His other tell is the pair of jets at the bottom of the
+        // frame, and a front measured from down there would travel *up* the
+        // figure from outside it. The reactor is where the character's power
+        // comes from in the first place, which is the same argument that put
+        // Spider-Man's at his skull rather than at his chest.
+        case .ironman: return Point(89, 24)
         default:      return Point(48, 36)
         }
     }
@@ -795,4 +819,603 @@ extension Mascot {
         // cells across on the nose; the other 48 columns are blast.
         figureWidth: 96)
 
+    public static let hulk = Mascot(
+        id: .hulk, name: "Hulk", tellName: "the belt and his bared teeth",
+        blurb: "Angriest one on the shelf. Smashes the stale ones.",
+        sprite: Sprite([
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "...............................................................................DDDDDDD..........................................................",
+            "............................................................................SSSDDDDDDDDDDDD.....................................................",
+            "...........................................................................SSDDDBBDDDDDDDDDDDD..................................................",
+            "..........................................................................SSDDDDDDHHDDDDDDHDSDDD................................................",
+            "..........................................................................DDDDSDDDDBHBSDDDBDSDDDD...............................................",
+            ".........................................................................DDBBSSDDDDDDDDDDDDDDDDDD...............................................",
+            "........................................................................DDBBSSSDDDDDDDSSDDDDDDDSDD..............................................",
+            ".......................................................................SDDDDDDDDDDDSSDDDSSDSDDDSDD..............................................",
+            "......................................................................SDDDDDDDDDDDDDDDSSSDBDDDDDDD..............................................",
+            "......................................................................DDDDDDHBBDDDDDDDDDDBBDHDDDD...............................................",
+            "......................................................................DDDDDHBWWHDDDDDDWSDWDDHHDDD...............................................",
+            "...........................................................SSSSSSSSSSSDDDDDHBWBWDDDDWWHNaDDWBSDDD...............................................",
+            "........................................................SSSBBBBHHHHBHHDDDHHHBWWWDDDWWWWHBBHSBDDD................................................",
+            "......................................................SSBHHHHHHHHHHHBHBDDHHHHBWWDDHWWWWWWWHBWDD.................................................",
+            "..............................SSBBBBBBBSSSSSB.....SSSSHHHHWWWWWWWWWWHBHHHHBHHHBWWWWBHWWWBSWWWD..................................................",
+            "...........................SBHHWWWWWWHHBBSSBBSSSSBBHHHWWWWWWWWWWWWWWHHBHBHHBHHHWWWWHWWWBWWSSWD..................................................",
+            ".........................SBHWWWWWWHHHWWWWWWWHBBSHHHHWWWWWWWWWWWWWWWWWHHHBHHBHHWWWWHWWWHHHHWWD...................................................",
+            ".......................SBWWWWWWHHHWWWWWWWWWWWWWBBHWWWWWWWWWWWWWWWWWWWHHBBHHHBHWWWWHWWHNaaNHHS...................................................",
+            ".......................HWWWWWHHWWWWWWWWWWWWWWWWWWBBWWWWWWWWWWWWWWWWWWWHBHBHHBHWWWWWWHMNNNaaNS...................................................",
+            "......................DWWWWWHWWWWWWWWWWWWWWWWWHHHHHBBHHHHHHHWWWWWWWHHHHBHBHHBBBWWWWWHNaaaNNNB...................................................",
+            "......................SHWWWHWWWWWWWWWWWWWWWHHHWWWWWHHBBBHHHHHHWWWHHHHHBHHBHHBHSWWWWWHSSSSSNMS...................................................",
+            "....................SSBHHHBWWWWWWWWWWWWHHWWWWWWHWWHWWWWWWWHBBHHHHBBBBBBHHHHHBHSBBWHWWWWHHHBBSSDDD...............................................",
+            "..................SBHHWBHBHHWWWWWWWWWHHWWWWWWWWWHWWHWWWWWWWHHHHHHHHHHBBBBBBHHBHSBSWHHHWWWWWBDSSSSDD.............................................",
+            "................SBHHHWWHSBHHHHWWWWWWHWWWWWWWWWWWWHHWHWWBBHHHHHHHHHHHHHHHHSSBBSSHSSSSWWWWWWWHDSSSSSSSDDD.........................................",
+            "...............SHHHWWWWHSBHHHHHHWWWHHWWWWWWWWWWWWWWHWHHBWWWBHHHHHHHHHHHHHHHHHHBBBHHHDDDDDDDDHDBBBBBBSSSD........................................",
+            "..............SHHHWWWWWWWSBHHHHHHHHHWWWWWWWWWWWWWWWHWWWWHHBHHHHHHHHHHHHHHHHHHHHBBSSHHHHHHHHHHSDBBBBBBBBSDD......................................",
+            ".............SHHHWWWWWHWWWBBBHHHHHBHHWWWWWWWWWWWWHHWWWHBWWBHHHHHHHHHHHWWWHHHHHHHHHHSHHHHHHHHHHSDBHHHHBBBSSS.....................................",
+            "............SHHHWWWWWHWWWWWWBBHHHBHHHHHHHWWWWWWWWWWHHBWWWHHHHWWWWWWWWWWWWWWWWWHWWWWHHWWWWWWWWHHSDBHWWWHHBBSD....................................",
+            "............BHHWWWWWHWWWWWWWWWBHBBHHHHHHHHHHWWWWWHHWWWWWHHHHHWWWWWWWWWWWWWWWWWWWWHBHHHHHHWWWWWHHSDBHWWWWWWBBD...................................",
+            "...........DHHWWWWHHBWWWWWWWWWWBSBHHHHHHHHHHHHHWWWWWWWWHHHHHWWHHHWWWWWWWWWWWHHHHHHWHHHWWWWWWWWWHBSDBHWWWHHHBSD..................................",
+            "...........DHHWWWHHHBWWWWWWWWWWHBSSBBBBBBHHHHHHHWWWWWWBBHHHHHHWWWWWWWWWWWWWWWWWWWWHHHHHWWWWWWWWWHBSDBHHHBHHHSD..................................",
+            "...........SHWWWHHHBHHWWWWWWWHHWWWWWWWWHBBBBHHHWWWWWBBHHHHHWWWWWWWWWWWWWWWWWWWWWWWWWWWHWWWWWWWWWWHBSDBBHHBHHHBD.................................",
+            "...........SHHHHHHBSHHWWWWWHHWWWWWWWWWWWWWWHBBHHHWWBHHHHHHHHWWWWWWWWWWWWWWWWWWWHHHHHHWWHWWHHHWWHHHHBSDBBHHBHHBS.................................",
+            "..........DBHHHHHHBSHWWHWWHWWWWWWWWWWWWWWWWHWWBBBBBHSHHHHHHHWWWWWWWWWWWWWWWWWWWWWWWWWHHHHHWWWWWWWWHHBDSSWBBBHBS.................................",
+            ".........DBSHHHHHBSSHWWHHBWWWWWWWWWWWWWWWWHWWBBHBBHHHSHHHHHHWWWWWWWWWWWWWWWWWWWWWWWWWWWWHWWWWWWWWWHHBSSBHHBBHBS.................................",
+            "........DBHHHBHWHHSHHHHBHHHWWWWWWWWWWWWHHWWBHHBSBBBSSBBBSBHHHHWWWWWWWWWWWWWWWWWWWWWWWWWWWHWWWWWWWHHHBBDBHHHBBBD.................................",
+            ".......DDBHBBBHHHSHHHHHBHHHWWWWWHHBBBHHHWWBHHBSBBBBBBBBBBSSHHHWWWWWWWWWWWWWWWWWWWWWWHHHHHBHHHHHHHHHBBBDDBBHBBDDD................................",
+            ".....DDDBHBHHHHHHBBHHHBSHHHWWWWHHHWWWWWWWBHHBSBBBBBBBBBBBBBSSBHHHHWWWWWWHHHHHHHHHHHHHHHHHBHHHHHHHHBBBBDDDDBBHBBBD...............................",
+            "....DSSBHHHHHHHHHHSBHBBSBBBBWWWBBBBBHWWHBHHBSBBBBBBBBBBBBBBBBSHHHHHHHHHHHHHHHHHHHHHHHHBBSSHHHHHHBBBBBSDHBBBHBHHBBS..............................",
+            "...DSBHHHHWWWWWWWHBSWWWSBHHHWWWHHHBHWHBBHHBSBBBBBBBBBBBBBBBBBBSBHHHHHHHHHHHHHHHBBBBBBBBHHHBSSBBBBBBBSDBBBHHHHBHHBBS.............................",
+            "..DSBBBHHWWWWWWWWWHHBWBBSBHHWWHHHBHWHBHHHBSBBBBBBBBBBBBBBBBBBBBSSHHHHHHHBBBBBBBHWWWWHHBHWWWHBSBBBBSDSSHHHHHBWBHHHBBS............................",
+            "..BBHBWHHWWWWWWWWWWHHBHWSBHHWWHHBHHBBHHHBSBBBBBBBBBBBBBBBBBBBBHHHBBBBBBBHWWWWWWWWWWWWHHBWWWWHBDDDDSSSBHHHWWBWWBBHHBS............................",
+            ".SBWWBHHHWWWWWWWWWWWHHHBBSBHHHHHHHHHHHDDSBBBBBSBBBBBBBBBBBBBBBBHHHHHHWWWWWWWWWWWWWWWHHHBWWWHHBDSSSDSBBHHHWWHBWWWBHHBS...........................",
+            ".BWWBHHHWWWWWWWWWWWWHHHHHSHHHHHHHHHHBDSSSBBBBBBSBBBBBBBBBSBBBBBBHHBHHWWWWWWWWWHHHHHHHHHBHHHHHBDSSSSSBBHHHWWHHBWBWBBBD...........................",
+            ".BWHBHHHWWWWWWWWWWWWHHSHSHBSBBSSSSSSDSSSBBBBBBBSBBBBBBBSBBBHHHHHBHBHHHWWWHHHHHHHHHHHHHBHHHHHBDDSBSSDBBHHHWWHHBWBBWWBD...........................",
+            ".HWBHHHWWWWWWWWWWWWWHHSHHHHBS........SSBBBBBBBBSBBBBBBBSBBBHHHHHHBBBHHHHHHBBBBBBBBBBBSSSBBBBBDSDBBSDSBHHHWWHBWBHHBBBD...........................",
+            ".SWSHHWWWWWWWWWWWWWWHHBHWHHWS........DSBBBBBBBBBSBBBBBBBSSBBHHHHHHHHBBBBBBHHHHWWWWWHHBHHHHSSSSDSBBSDSBBHHHWHBWBHHHBBD...........................",
+            ".SHSHHWWWWWWWWWWWWWWHHHHWWHHB.........DSSBBBBBBBSBBBBBBBBBSSSBHHHHHHHHWWWWWWWWWWWWWWHHBWWWHBDSSDSSSDSBBHHHWHBHBHHHHBD...........................",
+            ".SHSBHHWWWWWWWWWWWWHHHBHWWHHH..........DSSSBBBBBSBBBBBBSSSBBBBBHHBHHHWWWWWWWWWWWWWWHHHBWWHHBDSBSDDSDSBBBHHHHBHBHHWBB............................",
+            ".SBBBBHHHHBWWWWWHHHHBWBWWWWHHS............DDSSSBBSBSSBBBBHHHHHHHHHBBHHHHHHHHBBBBBBHHHBHHHBBS.SBBBBBSSSBBBBHHHHHHBBBD............................",
+            "..SHBBBSSHHHHHHHHBBBWHHWWWWHHS..............DDSSSBSBBBBBHHHHHHHHHHHBBBBBBBBBHHHHHHBBSSBBSSBD.SBBBBBBSSSBBBBBHHHBBBDDDSD.........................",
+            "..SHHSHBWBBBBBWHBBBBHHHWWWWHHS.................DSSBSBBBHHHHHHHHHHHHBBHHHHHHHHHWWWHHHHHHHHBSD.SSBBBBBBSSDDSBBBBBBBSSSBSHD........................",
+            "...SWSWWHHHHHHHHBWWHHHHSWWWHBk...................DSSBBHHHHHHHHHHHHBHHHHHHHHWWWWWWWWWHHSHHHBSDDSBBBBSSSSSSDDSBBBBSSSSBBBBS.......................",
+            "...SHBSHHHSSBBBBBBBBBSHBWWHHS.....................DBBBBBHHHHHHHHHBHHHHHHHWWWWWWWWWWWWHSHHHHBD.SBBBBDSSSBBBSSSSSDSSSHBBBBB.......................",
+            "...BHHSBHBWWWWWWWHWWWWSHBWHBk.....................DBBBBBBBBHHHHHHBHHHHHHWWWWWWWWWWWWHHHHHHHHD.DSSSSDSSBBBBSDSSSSSSHBBBHHBD......................",
+            "....BHBBSWWWWWWWWWWWWWWHHHHS.....................MaDBBBBBBBBBBHHHHHHHHHHWWWWWWWWWWWWHHHBHHHHD..DSSSDSSBBBSSBBBBBSSBBHHHHBB....DDDS..............",
+            "....BWBSBWWWWWHWWWWWWWWSHHBk.....................NaDBBBBBBBBBBBBBMBHHHHHWWWWWWWWWWHWHHHSHHWHD...DSSSDBBBBSBBBBBBBSSHHHHHHBS..DSBBBS.............",
+            "....BWSWBWWWWBWWWWWWWWHHSHS.....................NaaNaaaaaaNaaaqqqqqqaaaaHHWWWWWWWWHHHHHSBHDH.....DSSDBBBSBBBHHHHHBBBHHHHHBD.DBBBHBBSS...........",
+            "....BBSWHWWWWSWWWWWWWHWWWSS....................NaMMaaaaaaaaaNkkkkVjqqqqqqqNNaaaaaaaaaaaaaNMkk....DSSBBBSSBBHHHHHHHBBHHHHHBBDBBHHHHBHDDDD........",
+            "...BWWBWWWWWWHSWWWWWWHWWBWS...................MMM..aaaaaMNaakkkkkkkkkVjqqVjqqqqjMNNNNNNNNMMkk.....DSDBBSBBBHHHHHHHHBBBBBHBBDBBBHHHHDBBBBBD......",
+            "...BBBHWWWWWWWHSBWWWWHWBWWD........................aaaNMkkaakkkkkkkkkkjqqkkkkkkkMNkkkkkkkkMkk......SDBBSBHHHHHHHHHHBHHHHHBDHHHHSHHDHHHHHHHS.....",
+            "...HWHWWWWWWWHBWHSBWWWBWWDHSD......................aaMjjkkaakkkkkkkkkkjqqkkkkkkkMNkkkkkkkkMkk......DDBBBBHHHHHHHHHHBHHHHHBDSSSSHHHDHHHHHHHHSD...",
+            "...HHHWWWWWWHSWWWWHDHWWWDHHHHD.....................NMjjjjjaakkkkkkkkkkjqqkkkkkkkMNkkkkkkkkMkk.......DBSHBBBBHHHHHHHBHHHHHBDDHHHHDDDSHHHHHHHBBD..",
+            "...DHWWWWWHSWWWWWWHHWDWWDHWWHDS.................MNNjqqqqjjaNqqqqqjVkkjqqkkkkkkkkMNMMMMMMMNMkkjVV....DSBBSSSSHHHHHHHBHHHHHSBBHHDBBHHBBSSHHHHHBBD.",
+            "...DHWWWWHSWWWWWWWWWBDWWWDHWWWDSD.................VjqqqjqaNqqqqqqqqqqjjjkkkkkkkkkMNNNNNNNMkkjjjjjVV..DSBBBBSHSBBBBHHHHHHBDHHHHDBHHHHBBBSHHHHHBD.",
+            "...DHHWWWSWWWWWWWWWWWDWWWWDHHHBDBD................VqqjqjqNqqqqqqqqqqqjqqqqjjjjjjjjjjjjjjjVjjjjjjjjjjVVDDSBBSHSBHHHHHHHHBBDBHBDDDHHHHHHHSSBHHHHD.",
+            "...DHHWWHBWWWWWWWWWWWDWWHHBDWWWDHD...............VqqqjqqqqqqqqqqqqqqqqjjjjqqqqqqqqqjqqqqjqqVjjjjjjjjjjjVVDBSBHBBHHHHHHHBBHHSBBBBSHHHHHHHHHHSHD..",
+            "...DHHWWWHWWWWWWWHBBSWWWWWWDWWWDWD...............VqqqjqqqqqqqqqqqqqqqqqqqqqqqqqqqqjqqqqqjqqjjjjjjjqqqqVVVjDSBBSBBBHHHHBSSHDBBBHHHSHHHHHHHHHHSD..",
+            "....DHHWWWWWWWWWWHHSHWWHHBSWWWWDWD...............VqqjqqqqqqqqqqqqqqqqqqqqqqqqqqqqqjqqqqjqqjjjjjjjjqqqqjjjjVDDSSSSBBBHBBDHHDBHHHHHHSSHHHHHHHHBD..",
+            ".....HHHWWWWWWWWHHSHWWWWWHDWWWSHHD...............VqjqqqqqqqqqqqqqqqqqqqqqqjqqqqqqqjqqqqjqqVjjjjjjjqqqqqqqjjjV.DDSSSBBBSSHDDDHHHHHHHSSHHHHHHHHD..",
+            "......HHHWWWWWWHHSHWWWWWHSHWWWDWHD...............VVqqqqqjqqqqqqqqqqqqqqqqqqjqqqqqqjqqqqjqjjjjjjjjjjqqqqqqqqjjjV.DDDDBBDHDBBDDHHHHHHHHHHHHHHHHD..",
+            "......DHWHHWWWHHBHWWWWWHSHWWWSHHD................VqqqqqqjqqqqqqqqqqqqqqqqqqjqqqqqjqqqqjqqVjjjjjjjjjqqqqqqqqqqjjjV...DBDSDBHHDDHHHHHHHHHHHHHHBD..",
+            ".......HHHHHHHHBHWWWWWHSHWWWSHHD................VqqqqqqjqqqqqqqqqqqqqqqjqqqqjqqqqjqqqqjqjVjjjjjjjjqqqqqqqqqqqqqjjjV..DDSDHHHHDDHHHHHHHHBHHHHD...",
+            ".........DDSBHWHHWWWWWHHWWWBHHD................VqqqqqqqjqqqqqqqqqqqqqqqjqqqqjqqqqjqqqqjqVjjjjjjjjjqqqqqqqqqqqqqqqjjj..DSDBHHHHHDDHHHHHHSSBBD....",
+            "............DDBWHHWWHHHWWWHWHD.................jqqqqqqqjqqqqqqqqqqqqqqjqqqqqjqqqqjqqqqjjVjjjjjjjjjqqqqqqqqqqqqqqqqqVj.DDSBBHHHHHHHHHHHHHDDD.....",
+            "..............DHHHHHHHHHHBHHH.................VqqqqqqqjqqqqqqqqqqqqqqjqqqqqqqjqqqjqqqqjVjjjjjjjjjjjqqqqqqqqqqqqqqqqqVj.DSDBBHHHHHHBHHHHBD.......",
+            "...............DDDDDDDHHHDDD.................VVqqqqqqqjqqqqqqqqqqqqqjqqqqqqqqjqqqjqqqqVjjjjjjjjjjjjjqqqqqqqqqqqqqqqqqVj.DSDSHHHHHHHBBHHD........",
+            "......................DD....................VjjqqqqqqqjqqqqqqqqqqqqqjqqqqqqqqjqqqjqqqqVjjjjjjjjjVjjjjqqqqqqqqqqqqqqqqjVj.DDDDSHHHHHHSDD.........",
+            "............................................VjqqqqqqqqqjqqqqqqqqqqqjqqqqqqqqqjqqqjqqqjjjjjjjjjjjjVjjjjjqqqqqqqqqqqqqqqVjjjV.DDHHSHHSD...........",
+            "............................................VjqqqqqqqqqjqqqqqqqqqqjqqqqqqqqqqjqqVqqqjVjjjjjjjjjjjVjjjjjjjqqqqqqqqqqqqqVjjqjV..DDDDDD............",
+            "............................................VjqqqqqqqqqjqqqqqqqqqqjqqqqqqqqqqjjjjjjjVjjjjjjjjjjjjjVjjjjjjjjqqqqqqqqqqjVjqqqV....................",
+            "............................................VVjqqqqqqqqjqqqqqqqqqqqjqqqqqqqqjjjVVVVjjjjjjjjjjjjjjjjVjjjjjjjjjjqqqqqjjjVjqjjV....................",
+            "............................................VVVjqqqqqjjjjqqqqqqqqqqjqqqqqqqqjjjjjjjjjjjjjjjjjjjjjjjjVVjjjjjjjjjjjjjjjjVjjjjV....................",
+            "..........................................VjjjjVjqqqjjjqqqqqqqqqqqqqjqqqqqqjjjVjjjjjjjjjjjjjjjjjjjjjjjVVjjjjjjjjjjjjjVjjjjjV....................",
+            "..........................................VjjjjjVjjjjjqqqqqqqqqqqqqqjqqqqqqjjjVVVjjjjjjjjjjjjjjjjjjjjjjjVVjjjjjjjjVVVjjjjjjj....................",
+            ".......................................VjVjjjjjjqqjqqjqqqqqqqqqqqqqqqjjjqqjjjV...VVVjjjjjjjjjjjjjjjjjjjjjjVVVVVVVVjjjjjjVjjjV...................",
+            ".......................................jjqqjjjVjjqqqjqqqqqqqqqqqqqqqqjjjjjjjV.......VVVVVjjjjjjjjjjVVVVVVjjjjjjjjjjjjVjjjjjjV...................",
+            ".......................................VqqqqqqjqqqqqjqqqqqqqqqqqqqqqqjjjjjjV.............VVVVVVVVVVjjjjjjVVjjjjjjjjjjVjjjVjjj...................",
+            ".......................................VjqqqqqqqqqqqjqqqqqqqqqqqqqqqjjjjjjV..................SSSSSjjjjjjjjjVVjjjjjjVjVSVj.VjjV..................",
+            ".......................................DjqqqqqqqqjjqqjjqqqqqqqqqqqqqjjjjVV..................DBBBSjjjjjjjjjjjjVjjjjjVVjVSV..Vjj..................",
+            "......................................DBBjqqqqqjjjjqqqjqqqqqqqqqqqqqjjjjjV..................DBBBSjjjjjjjjjjjjjjjjjjVSVjBSV..Vj..................",
+            ".....................................qqBBBjqqjjBjjqqqqqjjqqqqqqqqqqVjjjjjV..................DBBSjjjjjjjjjjjjjjjjjjjjVSSVB....V..................",
+            "....................................jqqqqqHHHBBqqjqqqqqqqqqqqqqqjqjVjjjjV..................VSjjjjjjjjjjjjjjjjVjjjjjjjVBBD.......................",
+            "...................................VqqqqqqqHHHqqqqqqqqqqqqqqqqqqqqjjjjjjV..................VjjjjjjjVjjjjjjjjjBSjjjjjjVBBD.......................",
+            "...................................jqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqjjVjjjjV.................VjjjjjjVSjVjjjVjjjSBSjjjjjjVDVV......................",
+            "..................................VqqqqqqqqqqqqqBqqqqqqqqqjjjjjjqjjjVjjjVVV.................jjjjjjVSSjVjjVjjjjBjjjjjjjjjkVV.....................",
+            ".................................jqqqBHHHHHHHqqqBqqqqqqqqHBBBjjjqjjjjVVV....................jjjjjVSSBSSjjSjjjjBjjjjjjjjjjVVV....................",
+            ".................................jqqqBBHHHHHqqqBHqqHHqqHHHBBBBjjjjjj.........................jjjVSBBBBSBjSVjjjVVjjjjjjjjjjjV....................",
+            "..................................qqDBBBHHBBqSBHHqqjHqqHHBBBBjjjqjj..........................jjjSBBBBBBSBjSjjjjSVjjVjjjjjjjj....................",
+            ".................................qqq.BBBBBBSqBHHHqqjjjqHHBBHqqqqjV...........................jjVSBBBBBBBBBSjjjjBSVjjVjjjjjjjj...................",
+            ".................................qq..BBBSSSBBHHHHqHHHjqHjjqqqqqjj............................jjDBBBBBBBBBBSVjjjBBSVjjD.jjjVjjjj.................",
+            ".....................................BBBBBBBBHHHHHHHHHjqjHqqqqqjV.............................jDBBBBBBBBBBBSVjjBBBSSjD...jj.....................",
+            ".....................................BBBBBBBHHHHHHHHHHBSqqqqqqjj..............................VDBBBSBBBBBBBBSSVjBBBBSj....jjj...................",
+            ".....................................BBBBBBHHHHHHHHHHBSBBqqqqjj...............................DSBBBBSBBBBBBBBBSBVBBBD...........................",
+            "....................................BBBBHBBHHHHHHHHHBSSBBqqqqj...............................DSHBBBBSBBBBBBBBBBBBHHHH...........................",
+            "...................................SBBBHHBHHHHHHHHHBSSDDD.qqqj...............................HHHHBBBBSBBBBBBBBBHHHHHHHBS........................",
+            ".................................SBBBHHHBHHHHHHHHHBBD......qj..............................DHHHHHHBBSBHHHHHBBHHHHHHHHHHHHBSS....................",
+            "................................DBBBHHHHBHHHHHHHHBBS.......q..............................DHHHHHHHBBSBBHHHBSBHHHHHHHHHHHHHHBSS..................",
+            "...............................BBBBHHHHHHHHHHHHHBHHDj.....................................DHHHHHHHHBSBBBBBBDHHHHHHHHHHHHHHHHBBBSD...............",
+            "..............................SBBBHHHHHHHHHHHHHHHHHBD....................................DBHHHHHHHHBSSBBBBBDHHHHHHHHHHHHHHHHHBSBBSD.............",
+            ".............................SBBBHHHHHHHHHHHHHHHHBHHD....................................DHHHHHHHHHHBSBBBBSHHHHHHHHHHHHHHHHHHHHSSBBSDDD.........",
+            "............................DBBHHHHHHHHHHHHHHHHHHBHHD....................................DHHHHHHHHHHHBSDDDDHHHHHHHHHHHHHHHHHHHHHBDDBBBBBSDD.....",
+            "...........................DBBBHHHHHHHHHHHHHHHHHHBBDD....................................DHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHSDDSBBBBBD....",
+            "..........................DBBBHHHHHHHHHHHHHHHHHHBBBSSD...................................DHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBHHDBBD....",
+            "..........................SBBBHHHHHHHHHHHHHHHHHHBBBHSD...................................DBHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBDDHDBD....",
+            ".........................DBBBHHHHHHHHHHHHHHHHHHBBBDBHD...................................DSHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHDSD....",
+            ".........................DBBHHHHHHBBBBBBBBHHHHBBBBBBHD....................................DBHHHHHHHHBSDDDDDDDSBBHHHHHHHHHHHHHHHHHHHHHHHHSDD.....",
+            ".......................DDBBHHHHHBBBBBBBBBBBBHHBBBBBBBD.....................................DSHHHHHBSDD........DDDDDDDSBBHHHHHHBSDDSBHHHDD.......",
+            ".......................SBBHHHBBBBBBBBBBBBBBBBBBBBBBDBD......................................DDDDDDDD.................DDDDDDDDDDD..DDDDDD........",
+            ".......................SHBBBBBHHHBHHHHBSBBBBBBBBBHHBD...........................................................................................",
+            "......................DHHHHBHHHHBHHHHBHHHHBSBBHBBBBBSSD.........................................................................................",
+            ".....................DSHHHSBBHHSBBBHHBHHHHHDSBBBBSSSBHSD........................................................................................",
+            "....................DBBBHSBBBBSBBBBBBBBBBHHDSBSHHHHHHSBD........................................................................................",
+            "....................DHHHSHHHHSBHHHHBSBBBBBBDSSBSSBBBBHHD........................................................................................",
+            ".....................DDDSHHHHSBHHHHHSHHHHBBDDSBBBHHHHHDD........................................................................................",
+            "........................DDDDDDSSBBBSDHHHBBD..DSSSBBBDDDD........................................................................................",
+            "................................DDDDDDDDDDD...DDDDDDDD..........................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+            "................................................................................................................................................",
+        ]),
+        // No eye boxes. The sheet draws him in profile with one eye showing,
+        // and the app's pair would land on his cheek and on empty air.
+        eyes: [], eyeSize: 2, eyeInk: .light,
+        sweep: .radiate,
+        // Five greens as drawn, and a sixth carried on past the brightest —
+        // see `HULK_RAMP` in `Scripts/trace.py`. The drawn five step by
+        // exactly 32/255 in green and nothing else, which is as close to a
+        // ramp somebody authored on purpose as this shelf has had.
+        ramp: ChassisRamp(deep: RGB(0.000, 0.314, 0.000),
+                          shade: RGB(0.000, 0.439, 0.000),
+                          mid: RGB(0.000, 0.565, 0.000),
+                          base: RGB(0.000, 0.690, 0.000),
+                          light: RGB(0.000, 0.816, 0.000),
+                          spec: RGB(0.188, 0.941, 0.188)),
+        // 60, the shelf's number, and not a free choice: every character in a
+        // cohort has to crop to the same height or the room's row comes out
+        // ragged, and `testOneShelfDrawsToOneHeight` pins it.
+        //
+        // It is the reason his teeth are part of the tell. The belt traces to
+        // rows 63-73 and a 60-row crop cannot reach it, which would have left
+        // his portrait with no mood on it anywhere — the fault Doom's note
+        // describes and gets away with, because his collar clasps are gold
+        // too. Hulk's teeth are the same four greys in the same costume, they
+        // land on rows 19-28, and they put 22 tell cells inside the crop. The
+        // badge draws the whole sprite and reads the mood off the belt; the
+        // portrait reads it off his snarl.
+        headRows: 60,
+        // Startled burns hotter rather than going white. See `Mascot.flare`.
+        flare: .accent, cohort: .marvel, bobScale: 1,
+        mirrored: false,
+        // Bracketed to end just past his head rather than at his far fist,
+        // which is the one place this differs from the rest of the shelf.
+        //
+        // What is drawn in those 60 rows runs columns 1 to 119 — he is all
+        // shoulder — and taking the lot would have been the obvious call. It
+        // is wrong here because of which way he faces. The room frames a
+        // portrait leading-aligned, so anything that does not fit comes off
+        // the *right*, and he is drawn in profile looking right with his head
+        // at columns 70 to 98. Cyclops gets away with 109 for the opposite
+        // reason: his head is at the left of his box and what overruns is the
+        // tip of his beam. On Hulk the same number would have trimmed his
+        // face. Ending at 103 keeps the head with five columns to spare and
+        // spends the loss on the fist at the far side, which is shoulder
+        // either way.
+        headBox: Mascot.HeadBox(x: 8, width: 96),
+        // 96, the shelf's number, and the first time this field is not the
+        // character's own width. His body really is 142 columns across — he
+        // is the one figure here that is wider than it is tall — but this
+        // number is what the mood mark and the counter chips are sized from,
+        // and `SpriteLayout.furniture` only has rungs at 3 and 6. His own 142
+        // would put a unit of 8 off the end of that ladder and bring the mark
+        // back unenlarged, which is the exact fault the field was added for.
+        // 96 keeps his furniture the size the rest of the shelf's is.
+        figureWidth: 96,
+        // The joke, and the only character who gets it. See `tileCeiling`.
+        tileCeiling: 2)
+
+    public static let thor = Mascot(
+        id: .thor, name: "Thor", tellName: "Mjolnir",
+        blurb: "Odinson. Settles arguments.",
+        sprite: Sprite([
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            ".......................................................................................................HD.......................................................................",
+            "......................................................................................................SWH.......................................................................",
+            "......................................................................................................WXWS......................................................................",
+            ".....................................................................................................HWHXH...........H..........................................................",
+            ".....................................................................................................WXWXHS.........WH..........................................................",
+            "....................................................................................................BWXXWXH........XXH..........................................................",
+            "....................................................................................................HXXXWXW.......WXHH..........................................................",
+            "....................................................................................................WXXXWWWH...DBBBBBBD.........................................................",
+            "....................................................................................................WXXXWWWWHSSHHHWHWBBDDD......................................................",
+            "....................................................................................................HXXXXXHXHHWWWXXXHHHHHB......................................................",
+            "...................................................................................................SXXXXXXHHWHWWWXXXBHWWWWSD....................................................",
+            "..................................................................................kkkk.............SWXXXXXXWXWBSBBWHSBHWWWWSD...................................................",
+            "..........................................................kkkkkkkkkkk..........kkkrrrqkk............HWXXXXXWWXXHXXXHDSHHWWWHS...................................................",
+            ".......................................................kkkqqrqqqqqrrrjkkkkk..kjrqrrrrrrqkk..........DHXXXXXWBHXXHXXBSHWHHHHHD...................................................",
+            "...................................................kkkkqqqrrrrrrrrrrrrqqqqqkjqrrrrrrrrrrqq...........BHXXXWHBHWXHBkxDSWWWHBS....................................................",
+            "................................................kkqqqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrqk.......aaaHHWWWWHWWHzzzzzDDSWWHB....................................................",
+            "...............................................jqqrrrrrrrrrrrrrrrrrrrrrrrrrrrqqrrrrrrrrrrrrqk...aaaaaaaBHHHHWWHazzXccXSDxSS....k................................................",
+            ".............................................jjrrrrrrrrrrq.....jrrqrrrrrrrrrrrrrrrrrrrrrrrrrqaaacccaaaaaBWHHHBBazzcXccczzx....krrqqk............................................",
+            "...........................................jjrrrrrrrqq..kkkkkkkkk..rrrrrrrrrrrrrrrrrrrrrrrrrrcccccaaaaaaBBHHaaaaczcccccccczqqjrrrrrrrjk.........................................",
+            ".........................................jrrrrrrrqkkkkkkkkkkkkkkkkkkkqrrrrrrrrrrrrrrrrrrrrrrraacaaaaaccaBHHacccccccccccccczqqqrrrrrrrrq.........................................",
+            "......................................kjqrrrrrrqjkkkkkkkkkkkkkkkkkkkkjjqrrrrrrrrrrrrrrrrrrrrrraaaacccccaaHaaccccccccccczzzrqqrrrrrrrrrrjjjjj....................................",
+            "....................................kkqrrrrrrqjkkkkkkkkkkkkkkkkkkkkkkk.kqrrrrrrrrrrrrrrrrrrrrrraaNcXXccaaaaacccccccccczzzqqqqrrrrrrrrrrrrrrqkkq.................................",
+            "...................................krrrrrrrqqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqrrrrrrrrrrrrrrrrrrraaaNcccaaacaacccazccccczzzqqqrrrrrrrrrrrrrrqqqqj.................................",
+            "..................................kqrrrrrrqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..kqjqrrrrrrrrrrrrrrrraaaNzcaaacaacccaMzccccczqqqrrrrrrrrrrrrrrqjjjjj.................................",
+            ".................................krrrrrrrqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...qqrrrqqrrrrrrrzrNaaazccaacaacccaqNzcccczqqrrrrrrrrrrrrrqjjjjjjj.................................",
+            "...............................kqrrrrrrrqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDtttjjjqqqqtHBBBHSaaaNccaacaacccaazNzzzzqqrrrrrrrqrrrrqjjjjjjjjj.................................",
+            "..............................kqrrrrrqjkkkkkkkkkkkkkkkkkkkkkkkkkkkjjjjjjjkkkkDDSSSSSStqxSBWXXXXXHNaaazczaaaaaccaazxxxxxqrrrrrqqrrrrrxttjjjjjjjk.................................",
+            ".............................krrrrrrrkkkkkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjkkkkkDSSSSSSSSStDSBWXXXXWWBaaaNzzzaaaaccaaNxxHBBBBxqrrrrrqjjjSSSStjjjjj..................................",
+            "............................krrrrrrrkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjkkkkkkDBWXWHSSSSSSDDSBWWWWWBtxaaaNzzMaaaccaNxxHXXXXXHBBqqjqSSSSSSSSSStjjj..................................",
+            "............................rrrrrrrkkkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjkkkkkkDBWXXXXWHBSSSDMNStSSSSSStaaaaaxtNaaacaaDBWXXXXXWHSSSSSSSSSBBBBBBBSk...................................",
+            "..........................krrrrrrrkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjkkkkkkDSHHXXXXXWWHBDMNtSSSSSSSStxaaaMtStaaacaaDBWXXXXWWSSSSSSBBBBHHHHHHHBD...................................",
+            ".........................kqrrrrrrqkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkkkkkDDWWXXXXXWWWBxMtSSSSSSSSSStaaaaxtSaaacaxSSHWXXWHBSSSSBBHHHHHHHHHHHBS...................................",
+            "........................krrrrrrrkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkkkkkkjDDWXXXXXWHWWBkNSSSSSSSSSSStxaaaaMttaaaatSSSBHBBDDSBHHHHHHHHHBBBBBBBSD..................................",
+            ".......................jrrrrrrrkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkkkkkkjjjDWWXXXWWWWHDxtSSSSSSSSSSSStNaaaaMtaaatSSSSSSDSDDSBHHHHBBBBHHHHHHHBBS..................................",
+            "......................krrrrrrrqkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkkkkjjjjjjDWWWWWWWWWBDDxxSSSSSSSSSSSSSNaaaNMNaatSSSDDDDMxDDSBHBHHBBHHHHHHHHHBS..................................",
+            ".....................krrrrrrrqkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkkkjjjjjjjjDHWWWWWWHWDDDMxDDSSSSSSSSSSSDxaaazzatSDDDDDxxxDDDSSBBHHHHHHHHHHHHBBDD.................................",
+            "....................krrrrrrrrjkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkjjjjjjjjjjjSSBHWHBBHHDDDDxxDDDDDSDSSSSSDDMNzHzBSDDDDDxxxDDD.DDDBHHBHBBHHHHHHBBSD.................................",
+            "...................jrrrrrzrrq.kkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkkjjjjjjjjjjjtBHHHWWWWWWSDDDDxDDDDDDDDSSSSSD.BHzazBSDDDxxDD..DDDDDDSSBBBBHHHHHBBSSSD................................",
+            "..................krrrrrzMzzqkkkkkkkkjjjjjjjjjjjjjjjjjjjjjkkjjjjjjjjjjjjDBWXXXWWHHWWBSDDDDxDDDD..DSSSSSSDBHNaaHBMDxx...DDDDDDDSSBHHHHBBBBBBBBBBSD...............................",
+            ".................kqrrrrzNaaMMxkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjDSWWXXXWWWWHHSSDDDDkM..SSSSSSSSSSSSBBzzBaNMMkSSSDDDDDDDDDHHHHHHHHWWHBBBBBD...............................",
+            "................kqrrrrzNaWaaaaMMkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjDSWXXXWWWWWHHBSD..DtNSSSSSSSSSSSSSSSBHBNaaaMxttSS.DDDDDDDHHHHHHHHHBBBHHBBD...............................",
+            "................kqrrrzMaWWWWWaaMMkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjDDDHWWWWWWWWHHHBSBS.StNBBBSSSSSSSSSSSSSBSxNaaaNMxtt..DDDDDDBHHHBBBBHWWWWHHBBBBS............................",
+            "................qrrrrzNaWWWWWWWWaMttjjjjjjjjjjjjjqqqqjjjjjjjjjjjjjjtBHWSWXXWWWWWHHHHSSBD.SSBXXXHSSSSSSSSSSSSSStxMMNNNNMMx.DDDDDDSBBBHHHHHWWWHBBHWWWBS...........................",
+            "..............krrrrrzNaWWWWWWWWWWaaMtjjjjjjjjjjqqqqqqqqjjjjjjjjjjHHXXXWHWXXWWWHHHHHHSSBS.DBWXXXXBSDDDDDDD...DDSStBMMNNNNMMMxDDDDDSHHHHHHHHWHHHHWWWWWHS..........................",
+            ".............kqrrrrrNaWWWWWWWWWWWWaNMtjjjjjjjqqqqqqqqqqjjjjjjjjtBWWXXXWHHXXWWHHBBHHBBHHBDDBWXXXXWSDDDDDDDDDDD.DSSBBBMMNNNNNMMMx.DSBHHHHHHHBHWWHWWWWWWBD.........................",
+            "............kqrrrrrMNWWWWWWWWWWWWWWSMMjjjjjjqqqqqqqqqqqqjjjjjjjHHWWXXXWHHWWWHHHHHHSSBHHH.DHWXXXXHSDDDDDDDDDDDDD.SBWWHNNMNNNNNNMkkDSHHHHHHBHHHHHWWHHHHBS.........................",
+            "...........krrrrrrzNaWWWWWWWWWWWWWWSMMjjjjjqqqqqqqqqqqqqjjjjjjBHWWWWXWWHHHHHHHHHBBBBHHHD..SHWWWWSDDDDDDD.DDDDDDDDSHWWWxxxMMNNNMkkkkSHHHHHHHHHBBBBHHHHHBD........................",
+            "...........krrrrrzNaWWWWWWWWWWWWWWBBMMjjjqqqqqqqqqqqqqqqjjjjjjBWWXXXWWWBBHHBSBBSSBHBBHSkk.DSHHHB.DDDDDDDDDDDDDDDDDSHHBSDxMxMMMkkkkkkSBHHHHHHHHBHHWWWWWHBS.......................",
+            "..........kqrrrrrMaWWWWWWWWWWWWWWWBBMMjqqqqqqqqqqqqqqqqqjjjjjtBWWXXXXWHBBBBBBSSSSBHSBSkkkk.DtBSDDDDDDDDDD..DDDDDDDDBBSxDD..xMjkkkkkkDSBBBHHHHHHHWWWWWWHHB.......................",
+            ".........kqrrrrrzNaWWWWWWWWWWWWWWBBBMMqqqqqqqqqqqqqqqqqqqjjjjSWWWXXXXWHHBBBHHBBBSBSDDkkkkkk.xDDDDD.DDDD........DDDDDDDxx..kjjjkkkkkkkDDSBBHHHHWHWWWWWWHHBD......................",
+            ".........qrrrrrrMaWWWWWWWWWWWWWWWBBMMMqqqqqqqqqqqqqqqqqqqqjjtBWWXXXXXWWWWBHHHHHBSDDkkkkkkkk.xDDDDDDD..DDDD.DDDDD.DDDDDDxkjjjjjjkkkkkkkDBHHHBBWWBWWHHHBHHHB......................",
+            "........kqrrrrrzNaWWWWWWWWWWWWWWHBMMtqqqqqqqqqqqqqqqqqqqqqjjDSHWWXXWXWWWWWWHWHHHSkkkkkkkkkkk.DDDDDD.DDDDDDDDMMNMDDDDDDD.kjjjjjjkkkkkkkDSHHHBHHWHHHBWWWHHBWB.....................",
+            ".......kqrrrrrrMaWWWWWWWWWWWWWWHBBMMqqqqqqqqqqqqqqqqqqqqqqjxSHWWHWWWWWWWWWWWWHHSDkkkkkkkkkkkkDDDDDDDDDDDDDDDMaaaaMDDDDD.kjjjjjjkkkkkkkDSHHHBHHWWBHWWWWWBDDD...zzzz..............",
+            ".......jrrrrrrzMaWWWWWWWWWWWWWWBBBMMqqqqqqqqqqqqqqqqqqqqqjkSHWWXXWWWWWWWWWWWHHBDjkkkkkkkkkkkMMMMMMMMMMMMMMMMMaaaaaMMDDD.jjjjjjjjkkkkkqqqBHHHHHHHBWWWWWWDDSSSDzcXXczzx...........",
+            ".......jrrrrrzMaWWWWWWWWWWWWWWBBMMMjqqqqqqqqqjqqqqqqqqqqqkSSHXXXXWWWWWWXWWWHBBSjkkkkkkkkkkkMaaaaaaaaaaaaaaaaNaaNaaaMMMNMMjjjjjjjkkkkkjqqtBHHHHHHBHWWWBDDDSStzcccXcXczzx.........",
+            "......qrrrrrrzMaWWWWWWWWWWWWWWMMMMMjqqqqqqqqjjqqqqqqqqqqkDSSSSBWWWWWWWWXWHHHBDjjkkkkkkkkkkMaaaaaaaaaaaaaaaaaaaaMNaaMNMaMNjjjjjjjkkkkkjqqqBBHHHHBHHHHHSDDDDtzcccccccczczzx.......",
+            ".....kqrrrrrzMaWWWWWWWWWWWWWWNMMxMkjqqqqqqqqjjqqqqqqqqqjDSSSSSSHWWWWWHHWBSBSSDjkkkkkkkkkjNNNNNaaaaaaaaaaaaaaNaaxxaaMaMaNajjjjjjjkkkkkqqqqDSBHHHBHHHHHDDDDDtzzcccccXczzzcz.......",
+            ".....jrrrrrrzNaWWWWWWWWWWWWWaMMMzzNjqqqqqqqqjqrzzzzzzzktSSSSSSSSBHWWHSSSSSDjjjjkkkkkkkkkMMMMMMMNNNMaaMMaaaaMMaaMxMaMaMaMajjjjjjjkkkkqqqqqqDDDBSSHHHHSDDDDDtzzcczcXcczczzcz......",
+            ".....jrrrrrrzaaWWWWWWWWWWWWWMMMMNzzzNqqjqqqjjzccccccXcczDSSSSSSSDBSBBSSDSDjjjjkkkkkkkkkk.xxxxxxxxxMMaMMxxxxxMNaMMMaMMMaMMjjjjjjjkkkkqqqqqqk..DDDSBHBDDDDDDDxzzczcXcccXcczzz.....",
+            ".....jrrrrrzMaWWWWWWWWWWWWWWMMMMNNzzNNzxkqqjjzcXXccXXXccxDSSDDDDD.SSSSDDjjjjjkkkkkkkkkkkDDDDDDxxxxNNaNMDDDDDMMMxxMMMMMMMMjjjjjjjkkkkqqqqqqk.....DDBDDDDDDDtzNzzzcXczccccczzx....",
+            "....jrrrrrrMaHHWWWWWWWWWWWWHMMtMkMMMMNzzkkkkkzcXXccccccczzDDDDDDD.SSDjDjjjjjkkkkkkkkjMMxaaNxxaaaaaaaaMMDDDDDxMMDDMxxSxMxxDDDDDDDkkkjqqqqqqk.......D..DDDDDzczzNzzzzzzccccczx....",
+            "....jrrrrrrtaaHHHWWWWWWWWWWBBMMjqjkkkMMMMMkkxzcccXXczcccczxDDDDDD.DjjjjjjjjkkkkkkkMMaaaaaaaaaaaaaaaaaMXSSBSSSDDDDDDSSDStSSHSSSSDDkkqqqqqqqqk...........DDxzccczzzzzzzzzzzzx.....",
+            "...kqrrrrrrtaaWWHHHWWWWWWWHBMMkqqqkkkjMMMMMNzccczzczzcczccczDDDDDkjjjjjjjjkkkkkkMMNaaaaaaaaaaaaaNMxMHXXXWWHSSSSSSSSSSSBXXXXWBSSBSSDqqqqqqqqj............Dzzccczzzcccczzzzzx.....",
+            "..kqrrrrrrrMMWHWWWHBHWWWWWBBMMkqqqqqqqkkkMMMzccczzzzzzzzcccczDDD.kjjjjjjjjkkkkkkMaaaaaaaaaaaaaNMMSWHXXXXXXWBSSSSSSSSSBWXXXXXBBSBBBSDqqqqqqqj.............zzccczzzzccccczzz......",
+            "...qrrrrrrrMMBBWHWWWHBHWWHBBMMqqqqqqqqqqqkkzccczzcczzzzzzccczx....kkjjjkkkkkkkkMaaaaaaNxMMMMMxxxDBWXXXXXXXXWBSSSSSSSSBHXXXXXHBDBBBBSDStqqqqj.............xzcczzzcczzzzzzxk......",
+            "...qrrrrrrrMMBBBBWWWWWHBSBBMMjqqqqqqqqqqqjjzccczzccczcczzzzzzzx.....kkkkkkkkkkMNaaaMMMxSBSSSBtDDDBWWXXXXXXXWSSSSSSSSSBHXXXXXXBSBBBBBSBSSqqjj.............kxzzzzzccccczzx........",
+            "...qrrrrrrrtMMBBBBBHWWWBSBMMkqqqqqqqqqqqkkjzccczzccczcczcczxkjxk.......kkkkkkkMNaaMttSBBHHBBBBDDDSHWWXXXXXWBSSSSSSSSSSBHXXXXHBSBBBBBBBBBBDxj..............kxxjzzzzzzzzz.........",
+            "...qrrrrrrrrMMBBBBBBBHWHSBMMkqqqqqqqqqjj..kxzcczccczccczcczzzzMMM......kkkkkkkMNMMxBWWWWWWWHBBSDDSBHWWWWWWBSSSSSSSSSSSSBHXXXWBSSBBBBBBBSSSSD.................jzccczzzzz.........",
+            "...qrrrrrrrzqMMBBBBBBBHHSMMkqqqqqqqqjkk.....xzzzcczzccczcczNMzzzzzx..M........xMBWWXWWWWWXXWSSBDDSSSBHHHHBSSSSSSSDSSSSSSSHWWBSSDBBBBBBSSBBBBD.................xzczzzxk..........",
+            "..kqrrrrrrzzq.MMMBBBBBBHSMMkqqqqqqjkk.......kMzzzzzzcccccczxMNNNNNMkMk........tHWWWXWWXXXXXXWBBSDSSSSSSSSSSSSSSSSDSSSSSSSSBBSSSSSBBBBBBBBBBBSD................kxzzzzk...........",
+            "..jrrrrrrrzqk..MMMMMMBNNMMkjqqqqk............kxzzzzzzzzcczxk.kMMMMMkM.........SWWWWWWXXXXXXWXHBB.DSSSSSSSSSSSSSSS.SSSSSSSSSSSSSSDSSBBBBBBBBBBSD.................xxxk............",
+            "..qrrrrrrczq.....MMMMMNMM..kk.kk...............kkxzNxzxzzk.......kk.kx.......SWWWHHHWHXXXXXXWXBBSDSSSSSSSSSSSSSSS.DSSSSSSSSSSSSSDSDSSBBBBBBBBBSD................................",
+            "..qrrrrrrzqk.........M............................xxkkkxk...........zzx......BWWWWHHWWXXWWWWWWSSDDSSSSSSSSSSSSSSS..SSSSSSSSSSSSSDSSSSBBBBBBBSSBSD...............................",
+            "..qrrrrrczj.........................................................zzx....DSHWWWWHWXXXXWWWWWXSSSDDSSSSSSSSSSSSSS.DSSSSSSSSSSSSSSSBBBBBBBBBBSSSSSS..............................",
+            "..qrrrrrczq.........................................................zzx.....BWWWWWWWWXXXXWWWWWSSSDDSSSSSSSSSSSSSS.DSSSSSSSSSSSSSSDBBBBBBSSSBBBSSBD..............................",
+            "..qrrrrrzrq.......................................................kkzzx....SWWWWWHWWWXXXXXWWHWSSS.DSSSSSSSSSSSSSD.D.SSSSSSSSSSSSSDBBBBBBBBBBBBBBSDD.............................",
+            "..qrrrrczqj.......................................................Mxzzx....HXWWWWHWWXXXXWWWWWWSBB.DSSSSSSSSSSSSSD.D.SSSSSSSSSSSSSDBBBBBBBBBBBBBBBBSD............................",
+            "..qrrrrczk........................................................Mzzzx....HWWWWWHWXXXXXWWWWWWBBB.DSSSSSSSSSSSSSDDD.SSSSSSSSSSSSDDBBBBBBBBBBBBBBBBBSD...........................",
+            "..qrrrrzzq........................................................Mzzzx...DHHHHWWHHHXXXXWWXWWSSBB..DSSSSSSSSSSSSDDD.DSSSSSSSSSSSDDBBBBBBBBBBBBBSSBBBSD..........................",
+            "..qrrrczrk.......................................................kMzzzx..DSBWXXWWHWXXXWWWWXWWSSBS..DSSSSSSSSSSSS..DD.DSSSSSSSSSSDSSBBBBBBBBBBBBBSBBBBD..........................",
+            "..kqrrczq........................................................Mkzzzx..DSBWXWWXBWWXXWWXWXWWSBSD...SSSSSSSSSSSS.....DSSSSSSSSSS.SSSBBBBBBBBBBBBSBBBBSD......D..................",
+            "..kqrrzzj........................................................Mkzzzx..DSBWWWWXHWXXXWWHHWWWBBSD....SSSSSSSSSSD......SSSSSSSSSD.SSSSBBBBBBBBBBBSSBBBSD.....DD..................",
+            "...qrzzrj........................................................M.zzzx..DSBWWWWXBWXXXWHHWWWWSSDD.....DSSSSSSSS.......SSSSSSDDDDSSSSSSBBBBBBBBBBSSBBBBSD..DDD...................",
+            "...qrzrq.........................................................k.xxx...DBBWWWWXHWWWHWWWWHWWDSD.......DDSSSSSD.......SSSSDDDDSSSSSSSSSBBBBBSSSSSSSBBSSS.DSSD...................",
+            "...qrzrj.................................................................DDBWWWWWBWWHWWWWWWWWDD..........DSSSD........SSDD..DSSSSSSSSSSSBBBSSSSSSSSBSSDDDSSDD...................",
+            "...qrzrj.................................................................DSBHHWWHHHHWWWWWXWHWDD...........DSD.........DD....DDDDDSSSSSSSSSSDDSDDDDDDDSDDDDDDD...................",
+            "....jzrj................................................................SSBBBWHWWHHWWXWWXXXHHD...................................DDDSSSSSSDDSDDDDDDDSSSSDDDD....................",
+            "....qzrk...............................................................DSBBBBHHWXHHWWWWWWXXHBD......................................DSSSSSSDSSSSSSSSSDDDDDDD....................",
+            ".....q..........................................................D.....DSSBBBBHWWXHWWWWWWWWWHD........................................DSSSSDDDDDDDDDDDDDDDDDD....................",
+            ".....k..........................................................DDDDDSSSBBSBBBHWXHWWWWWWWHBBD.........................................DDSSSSSDDDDDDDDDDDDDDD....................",
+            "................................................................DD.SBBBBBSBBBBBHWHWWWWHHHBBD............................................DSDDDtDDDDDDDDDDDDD.....................",
+            ".............................................................Mk.DD.BBBBBSBBBBBBBHBHWWHBBBBSD...............................................MxxtDDDDDDDDDDDD.....................",
+            "............................................................kaa.DDDDSBBBSSBBBBBBBSBBBBBBBSD................................................MNNMMD.DDDDDDDDxNM...................",
+            "..........................................................DSxaa.DDDSDBBBSBBBBBBBBSBBBBBBSD................................................DxNNNaNMk.......NM....................",
+            "........................................................DDSStaaDDDDSSDBSSBBBSSBBSBBBBSSSD.................................................DDDxMNMNNMMMMMMMMx....................",
+            "........................................................SSSStaa.DDDDSDDDSBBBBBSSSSSSSD...................................................DDDDDDDxMNNNNNNMxDD....................",
+            ".......................................................DSSSSxMNMDDDDDSSD.SBBBSSSSDD......................................................DDDDDDDDDDDDDDDDDD.....................",
+            ".......................................................SSSDDDMMN.DDDDDSDDDSDDSSSSD.......................................................DDDDDDDDDDDDDDDDDD.....................",
+            ".......................................................SSDDDDDMNMDDDDDDDSS...DDDD.........................................................DDDDDDDDDDDDDDDDD.....................",
+            ".......................................................DDDDDDDDMNMDDDDDDDSSSSSD............................................................DDDDDDDDDDDDDDDD.....................",
+            ".......................................................DDDDDDDDDxN.DDDDDDDDDDDDDD...........................................................DDDDDDDDDDDDDD......................",
+            "........................................................DDDDDDDDDMNkkDDDDDDDDD................................................................DDDDDDDDDDDD......................",
+            "........................................................DDDDDDDDDDMMxk...........................................................................DDDDDDDDD......................",
+            ".......................................................DDDDDDDDDDDDDDxxMMMMMx.......................................................................DDDDDD......................",
+            ".......................................................DDDDDDDDDDDDDDDtD..........................................................................DDDDDDDD......................",
+            ".......................................................DDDDDDDDDDDDDD..............................................................................DDDDDDD......................",
+            "......................................................DDDDDDDDDDDD.................................................................................DDDDDDMMx....................",
+            ".....................................................DDDDDDDDDD..................................................................................kMDD..DxNaNM...................",
+            ".....................................................DDDDDDDDD..................................................................................MNMDSSSDxaaMkDD.................",
+            ".................................................DDkxDDDDDDDD...................................................................................xM.DSBBSDMMxDDDDD...............",
+            "................................................DSNNNxxDDDDD...................................................................................DDx.SSSSSDxxDDSSSDDD.............",
+            "................................................DxMaaNNMxxD...................................................................................DDDDDDSSSDDDDDSSSSSSDDDDD.........",
+            ".................................................DMaaaaNMMBS..................................................................................DDDDDDDSDDDDDDSSSSSSSSDDDD........",
+            "...............................................DDDDMaaaaNxBD..................................................................................DDDDDDD.DDDDDDSSSSSSSSSSSSDDDD....",
+            "..............................................DDDDDxxMNN.DSD..................................................................................DDDDDDDDDDDDDDDSSSSSSSSSSSSSSSDD..",
+            ".............................................DDSSSSSDDxx.SD...................................................................................DDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSS..",
+            "............................................DSSSSSSSSSDD.......................................................................................DDDDDDDDDDDDDDDDSSSSSSSSSSSSSSD..",
+            "...........................................DSSSSSSSSSSDD.D.................................................................................................DDDDDDDDDDDDDDDDDDD..",
+            "..........................................DSSSSSSSSSSSSDDD......................................................................................................................",
+            ".........................................DDDDDDSSSSSSSS.DD......................................................................................................................",
+            "........................................DSSSSSSDSSSSSSSDDD......................................................................................................................",
+            ".......................................DSSSSSSSSSSSSSSDDDD......................................................................................................................",
+            "......................................DSSSSSSSSSSSSSSS..........................................................................................................................",
+            ".....................................DSSSSSSSSSSSSSSSD..........................................................................................................................",
+            ".....................................DSSSSSSSSSSSSDD............................................................................................................................",
+            ".....................................DDDDDDDDDDDDD..............................................................................................................................",
+            ".......................................DDDDDDDDD................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+            "................................................................................................................................................................................",
+        ]),
+        // No eye boxes: his face is drawn under the helmet, in profile, and
+        // the app's pair would land on his cheek and on the brow guard.
+        eyes: [], eyeSize: 2, eyeInk: .light,
+        sweep: .radiate,
+        // Seventeen tones of armour, collapsed three to a rung — the deepest
+        // ramp any sheet has brought to this shelf, and the least arguable
+        // claim on it: the blues are the larger area, carry the most tones,
+        // and are the character's own body rather than something hanging off
+        // him. See `THOR_SLOTS` in `Scripts/trace.py`.
+        //
+        // **The bottom two rungs are lifted off what the sheet draws**, and
+        // this is the one place his colour is not the sheet's. He is painted
+        // against pure black, so his dark end was free to run down to a
+        // luminance of 0.12 — which is almost exactly the drawer's own
+        // material. Drawn as sampled, the tunic, the greaves and both boots
+        // sat on the background rather than on top of it, and a third of him
+        // read as a hole. The hue and the spacing are the sheet's; only the
+        // floor has come up, which is the same bargain `SpritePalette` makes
+        // for the metals in Dark.
+        ramp: ChassisRamp(deep: RGB(0.157, 0.173, 0.224),
+                          shade: RGB(0.251, 0.278, 0.357),
+                          mid: RGB(0.393, 0.425, 0.561),
+                          base: RGB(0.565, 0.600, 0.727),
+                          light: RGB(0.770, 0.774, 0.877),
+                          spec: RGB(0.925, 0.929, 0.976)),
+        // 60, the shelf's number, which every character in a cohort has to
+        // share or the room's row comes out ragged.
+        //
+        // **His tell is outside it, and that is the trade this figure was
+        // fitted to.** Nothing is cropped in the full sprite — that is what
+        // the 176-wide frame buys — but a portrait crops to the head, and
+        // Mjolnir is at the end of an outstretched arm on the far side of
+        // the frame. The badge draws the whole sprite and is where his mood
+        // is read; the portraits are portraits.
+        headRows: 60,
+        // Startled burns hotter rather than going white. See `Mascot.flare`.
+        flare: .accent, cohort: .marvel, bobScale: 1,
+        mirrored: false,
+        // Bracketed around the head rather than around everything drawn in
+        // those 60 rows, which run columns 9 to 153 because the cape sweeps
+        // across the top of the frame. His helmet is columns 88 to 125, so
+        // this keeps it with room on both sides and spends the rest on the
+        // shoulder and fist to his left.
+        headBox: Mascot.HeadBox(x: 58, width: 96),
+        // 96, the shelf's number, for the same reason the Hulk's is: this is
+        // what the mood mark and counter chips are sized from, and
+        // `SpriteLayout.furniture` only has rungs at 3 and 6. His own 172
+        // would fall off the end of that ladder.
+        figureWidth: 96)
+
+    public static let ironman = Mascot(
+        id: .ironman, name: "Iron Man",
+        tellName: "the thrusters under his boots and the arc reactor",
+        blurb: "Red and gold. Never actually lands.",
+        sprite: Sprite([
+            "................................................................................................................................................",
+            ".......................................................................SSSSSSSSS................................................................",
+            ".....................................................................SSHHHWWSHWWS...............................................................",
+            "....................................................................SSSHWHXnSSHHSS..............................................................",
+            "...................................................................SHSHHHHnooSHWWWS.............................................................",
+            "...................................................................SSHHHHHnoooSSSSSS............................................................",
+            "..................................................................SHHWkkWnnoooHHWWWS............................................................",
+            "..................................................................SWWkSSkWnnooxWHWWS............................................................",
+            "..................................................................SHkSWSWSknoxnonnnn............................................................",
+            "..................................................................SHkWWWWSknooxxxxxx............................................................",
+            "...................................................................SkSWWWHkonkeennnx............................................................",
+            "...................................................................SSWkkkDWxnokknnn.............................................................",
+            ".........................................................SSSSSS....SHSSSWWWxnonnnnx.............................................................",
+            ".......................................................HSWWHHHXSS..SSWHHSSWxnxxxxx..............................................................",
+            ".....................................................SSHWWHHWHHHXS.DSSSWWWSxnxnnxx..............................................................",
+            "...................................................SSWWHHHWWHWWWHXSSmmmDSHWxxnBBH...............................................................",
+            "..................................................SSSSSSSWHWWHWWWHHSSSSmSSHHSSSSSSSSSSSS........................................................",
+            ".................................................SHHHWWWWSSWHWWWHHHHSHSSSWWWWWWWWSSSDHHSSSS.....................................................",
+            "................................................HHHWWHWWWWWSSWHHHHHHSWXXWWWWWWWWWWWSSDHHSSWWS...................................................",
+            "...............................................SHHWHHWHSSSHHHDHHHHHSWXWWWWWWWWWWWWWWSSDHHSWWWS..................................................",
+            "...............................................HHHWSSSSWHHSSSHSHHHSWWWWWWWWWWWWWWWWWWSDDkkSWWWS.................................................",
+            "...............................................SHSSnnooxSDDHHSHSHSDDWWWWWWWWWWWWWWHHHHmmmmmkmWWS................................................",
+            "...............................................SHnnnoooxoSDDWWSHSHDDHWHWWWWWWWWWWHHHHHmaNNNNNHHWS...............................................",
+            "...............................................xnnnonoxooooSWWWSSHDDWHHWHHWWWWWWHHHHHSmaNaaNNkHHS...............................................",
+            "...............................................xnnonooxnooonSWWWHDDDHDWHWWHWHWWWWHHHHSmaaaaaakHWS...............................................",
+            "...............................................xnononxonoonnnSWSHDHDHHHHHHWHHHWWWWHHHHmNNNNNNHHWS...............................................",
+            "..............................................xnnnonoxnoonnnxxSSDDDDDHDHWWHHWWHWHWWHHHkNNaaNkDHWS...............................................",
+            "..............................................xxnnnnnononnnnxWSSHDDDDHHDHHWHHHHHHHHHHSkHkmmHkWDWS...............................................",
+            "..............................................xnxxxxonnnnnnxWWSHSHDDDDDDHHHDWHHHHHHHHkHHHHHHSkDHS...............................................",
+            ".............................................SxnonoonnnnnnxWWSSHHSSSSDDDDDDHHSSSSSSSSkDDDDHHHkHS................................................",
+            "..........................................xxxWDxxnnnnnnnxxWWWSHHHSSSSSSSSSSSSnononooooSSDHHHHSk.................................................",
+            "......................................SSSSSWHxDHxxxnnnxxxDWWHSWWWHHSSWWWWxnononononnoooSDDHHSx..............SSD.................................",
+            "...........................S...SSH...SSWWWWSWHnxDHWxxxSSDHWHSDWWWWHHWSWWWWxxnnonononnnxSDHHSnx.............SHHnDHHnHS...........................",
+            "..........................SnSSBWWHn.HSWWWWSSWWHoxDHWHWSDWDHSDDWDWWWHHWSWWWWHxnnnnnnnxxHHSDHSxDDD..........DDDnnHDSSSSS..........................",
+            ".........................SHHnWSBHnHSSWSSSSSWWWWHnxWWHHSDDDSDDDDDDHDHHHSWWWWWWxxxxSxxxWHHSSSHSDDHSDDD.....DHHDDHHDHnHHDS.........................",
+            "........................SWHHHnSSnHHSHSWSSSSWWWWHoxDDDDSSSSSDDDWDHDWDWWSHDDHDDDDDSSHWWWWWWHWWSDDHSHHHHDSDSDHHHDDDSSSSSSS.........................",
+            ".......................SBDHHHSnWSSSHWWSSWWSSWWHHHnDDHSS...SHDDDDDDHWDWDDDDWHHWSSSDDDWDWWHHWWSDDHSHHHHHSHHSHHHHHDSHnHHHHS........................",
+            ".......................SDDHBSHHSnWBSWWWSWWWSDHHHHnxDD......SSDDHDDDHDWDWSHDDWSnSxHDSSSSSSSSSSDDHSHHHHHSSWSSHHHHDHHSSSSHS........................",
+            ".......................SDDDHWHSWHnSSSWWSHWWSDHHHHnxx.........SDDDDHDDDWDHSSSSoxxWSSSHDWWWHWWSDDHSSSSSSSSHSDSSSSDHSnHHHSS........................",
+            "........................SDDDHBWHHSnnBSHHSHHSDHHHHnx............SSSSSSSDDDSnnoxWWWSHDDDWWWHWWSSDHHHHHHHDSHSSHHHHSDSHSSHHS........................",
+            ".........................SHHBHHHSHHWnSHHSHHSDDDHDx.................SSnnnnooxxHHHHSDHDHDHHSWHSDDDDDDDDDDSHSHHHHHHDSHSHHHS........................",
+            ".........................SDSHHHHSHHBSHHHSHHSDHDD.....................SxxxxWWHWWWWSSSSSSSSSSSDDDDDDDDDDDSDSDHHHHDSDDSHHD.........................",
+            ".........................SDHHHHSHHHBHHHHSDDDDDS......................SDDDDDDDHHWWWSDDWWWWHWSDDDDDDDDDDDSDSDDDDDSDDHHHDS.........................",
+            ".........................SDDSSBHDHBHHHHSDDSSHSS......................SSSSSSDDDDWWWSDWWWWHHWSDDDDDDDDDDDSSDSDDDSSDDDDDS..........................",
+            ".........................SSDDHDHDDDDDBSDDSSSS.......................SDDWWWWSSSSDHHSDDDHHWWHSkSSSSSSSSSS....SSSSSSSSS............................",
+            "..........................SSSHHSSDDDSSSSS...........................SSSDHDHWWWWSSSSSDDDDHHHSS..............SSSDHHHSS............................",
+            ".............................SSSSDDSS..............................SHSWSSSSHHHHWWHWWDDDDDDDSH................SSSSSS.............................",
+            "...................................................................SSDDWWWWSSWDHHHHWWSSSSSSWS...................................................",
+            "...................................................................SDDDDWSSSSkSDDWWHHWWHWHWSS...................................................",
+            "...................................................................SHSSSSStttktSWDDDWHHHWHHSkkk.................................................",
+            "...................................................................SSkttttmmtkttSWDWWWWWWWWSmmekkk..............................................",
+            "..................................................................SWWktttmmtkttttSSDDDDDWDWSttmmeekk............................................",
+            "..................................................................SSWktmmemtktmmmttkDDDDWWWStttmmmmeek..........................................",
+            ".................................................................SWSWktmeemtktmemttkSDDDDDWStttttmmmmekk........................................",
+            ".................................................................SWSWktmeemtktmemtkWSSDDDWWkkktttttmmmmek.......................................",
+            ".................................................................SWSWktmeemtktmemtkWHSDDDDHSWWkkkttttmmmk.......................................",
+            ".................................................................SDSSktmemttkmeemtkWSSDDDHHSHHWWWkkttttmmk......................................",
+            ".................................................................SDSWktmemtktmemtkWWSSDDDSSDDDHHWWWkkttttmek....................................",
+            ".................................................................SWSSktmmmtktmemtkWSHSDDSHHSSSSHHWWWWkktttmemk..................................",
+            ".................................................................SSWWktmttkktmmtkSWSHSDSDDDHHHSSHHHWWWWkkttttmk.................................",
+            ".................................................................SDWDkttkktkttmtkWSDHSSSDDDDHHHSSSHHWWSSWkttttmkk...............................",
+            ".................................................................SDWHkkkemetktttkWSWDSSHDHDHHHHHHSSHSSSWWWkttttmek..............................",
+            ".................................................................SDHHxtttemmkttkDDWSHSSDDDDDHHHHHHSSSHWWSSSkkttttmk.............................",
+            ".................................................................SHxxkxkkktttktkDWDSSS.SHDHDDHHHHHHSHHSSWWWWWktttkS.............................",
+            ".................................................................SDxnnxnnokktkHkDDWHS...SDDDDDHHHHHHSSSHWWWWWWktkWS.............................",
+            ".................................................................SSnnnnxononkkkHDDDHS...SSDDHDDHHHHHSHHHHHWWWWxxxHHS............................",
+            "..................................................................SnnnnxnnnooxxxxDDSS.....SDDDDDHHHHSHHHHHWxxxxoonnS............................",
+            "..................................................................SSnnnnxnonnxooxxDD.......SSDDDDHHHSHHHHxxnonoooooS............................",
+            "...................................................................SnnnxxnnonxoooxSS.........SSDDDDHSHHxxxxnnonnnSSHS...........................",
+            "....................................................................SxxnnnSSnxxoooS............SSSDDHxxxxxnxxnnnSHHHHS..........................",
+            "....................................................................SSSSSXWSSSoxxnS...............SSHxnnnxxxnxnSHHHSWS..........................",
+            "...................................................................SBHSSWHWHHnnnnx.................DDnxxnxxxxxSSBBHSWW..........................",
+            ".................................................................SSSBHSHHHWHBBSSS.................DSSSSnxxnxSHHBBHSSHH..........................",
+            "...............................................................SSHHSBHHSSSHHHBS.................DSDDDHHSSSSSHBBBBHSHSS..........................",
+            "..............................................................SHHHHSBWWWWWSSBBS................DDDHHHHHHSSSBBBBBBSSWW...........................",
+            ".............................................................SHHHHHSBHSSWHHBBS................DBDBHHHHHSHHHSBBBBBSSSS...........................",
+            ".............................................................SHHHHHSSWWSSSHBBS...............DSDDBBBBHHSHHHHSBBBSSWW............................",
+            "............................................................SBBHHHHxnSHWWHBBSS...............DSDDBBBBBBSBBBBBSBSSHH.............................",
+            "............................................................SBBBBHHxxnSSSSBSBS..............DSDDBBBBBBSBBBBBBBSBSS..............................",
+            "...........................................................SSBBBBBSxnnnnSBSBBS..............DSDDBBBBBBSBBBBBBxnS................................",
+            "...........................................................SBBBBBBSxxxnnSSBBBS..............DDDDBBBBBSBBBBBBxnnx................................",
+            "...........................................................SBBBBBSSBBBxxBBBBBS..............DDDDDBBBSBBBBBBSBxxx................................",
+            "...........................................................SBDBBBSBSSBBSBBBBBS..............DBDDDDDBSBBBBBSBBBS.................................",
+            "...........................................................SDBBBSSBBBSSSBBBBS...............SSSSSSSSBBBBSSSSSS..................................",
+            "...........................................................SDBBBSBSSBBSBBBBSS...............DDBBBBBBBBSSSBBBS...................................",
+            "...........................................................SDDBBSBBBSSSBBBBS................DDBBBBBBBBSBSSSS....................................",
+            "...........................................................SBDBSDBBBBSBBBBS.................DBBBBBBBBSBBBBS.....................................",
+            "............................................................SDBSDDBBBSBBBS..................DDDBBBBBSSBBBS......................................",
+            "............................................................SDDSDBBBSBBSS..................DDDBBBBSSBBBBB.......................................",
+            "............................................................SDSDDSSSSBSS...................DBBBBBBSSSSSS........................................",
+            "............................................................SBSSBBBSBBS...................DDDBBBSSSBBBS.........................................",
+            "............................................................SSBDSSSSBS..................SSSDDDBBSBBSSS..........................................",
+            "............................................................SSBBBBBSDS................SDBBSDDDBSDBBBS...........................................",
+            "...........................................................SSSDBBBSBS................SDBSSSBDBSDDBBS............................................",
+            "..........................................................SDSDDBBBSBD...............SBDSWWWSBDDDBBS.............................................",
+            ".........................................................SDDSDDBBBDS...............SDDDWWWWSSDBDDS..............................................",
+            ".........................................................SDSBDDDBSDSS.............SBDBSHWWSWWDSSS...............................................",
+            ".........................................................SDSDDBDBSSSWS............SBDBSSSSWWWWWWS...............................................",
+            "..........................................................SWSDDDSSWSWS............SBBBSBSWWWWWWWS...............................................",
+            "..........................................................DDWBDBSWWSHS.............SBSBBSHWWWWWWS...............................................",
+            ".........................................................SWWWWWWWWWSS...............SSDSDHWWWWWWS...............................................",
+            ".........................................................SWWDWWWWWWS..................SSDBHWWWWWS...............................................",
+            "........................................................SDDDDWWWWWWS....................DBHWWWWWS...............................................",
+            "........................................................SDDXXWWWWWBS....................SDDWWWWWS...............................................",
+            ".......................................................SDDDDXXXXWWBS....................DBDWWBBBB...............................................",
+            ".......................................................SHDDDDDHHHBBS.....................SBSBWWWWS..............................................",
+            ".......................................................SSSSSDDSSSSSS.....................DSDDDDWWB..............................................",
+            ".......................................................SHWWSDDSWWWHS.....................DDDDSDDWWS.............................................",
+            ".......................................................DHWWSSSSWWBBS......................DDDDXDXXSS............................................",
+            ".......................................................SHSXWWWWWBHS.......................DBDSSSSSSSD...........................................",
+            ".......................................................SDDSXXXWSHBS........................DDDDBBBBBS...........................................",
+            "........................................................DDHHHHHSBS..........................DDBDBBBBS...........................................",
+            ".........................................................SDDHHHSS............................DDDBBSSS...........................................",
+            "..........................................................SSSSS................................SSSS.............................................",
+            "..........................................................NacaNM..............................MNccNM............................................",
+            "........................................................MNacccaNM............................MNaccaNM...........................................",
+            ".......................................................MMNNcccNNM...........................MMNNccNNM...........................................",
+            ".......................................................MNNacccaNN............................MNaccaN............................................",
+            "........................................................NNacccaNNM...........................NNaccaNNM..........................................",
+            "......................................................MMNNNacaNNNMMM........................MMNaccaNMMM.........................................",
+            "......................................................MMNNaaaaaNNMM.........................MNNaaaaNNM..........................................",
+            ".....................................................MMMNNaaaaaNNMM........................MMNNaaaaNNM..........................................",
+            "......................................................MMNNNaaaNNNM.........................MMMNNaaNNMM..........................................",
+            ".....................................................MMMNNNaaaNNNMMM.......................MMNNNaaNNNMM.........................................",
+            "......................................................MMNNNaaaNNNMMM........................MNNNaaNNNMM.........................................",
+            ".....................................................MMMMNNNaNNNMMMMM......................MMMNNaaNNMMMM........................................",
+            "....................................................MMMMNNNaaaNNNMMM......................MMMNNNaaNNNMM.........................................",
+            ".....................................................MMMNNNNaNNNNMM........................MMMNNaaNNMM..........................................",
+            ".....................................................MMMNNNNaNNNNMMM.......................MMNNNaaNNNMM.........................................",
+            "......................................................MMMNNNNNNNMMMM........................MMNNNNNNMMM.........................................",
+            ".....................................................MMMMNNNNNNNMMMM.......................MMMNNNNNNMMM.........................................",
+            ".....................................................MMMNNNNNNNNNMMMM......................MMMNNNNNNMMMM........................................",
+            "....................................................MMMMMMNNNNNMMMMM......................MMMMMNNNNMMMM.........................................",
+            "......................................................MMMMNNNNNMMMM........................MMMMNNNNMMMM.........................................",
+            ".......................................................MMMNNNNNMMM...........................MMNNNNMM...........................................",
+            "......................................................MMMMMNNNMMMMM.........................MMMMNNMMMM..........................................",
+            ".......................................................MMMMNNNMMMM..........................MMMMNNMMMM..........................................",
+            ".......................................................MMMMNNNMMMM...........................MMMNNMMM...........................................",
+            ".......................................................MMMMMNMMMM...........................MMMMMMMMM...........................................",
+            ".........................................................MM.MM.MM.............................M.MM.MM...........................................",
+            ".........................................................M.MN.MM...............................MM.MM............................................",
+            "...........................................................M.M...................................M..............................................",
+            "............................................................MM..................................MM..............................................",
+            "............................................................M...................................M...............................................",
+        ]),
+        // No eye boxes: the helmet's slits are drawn, and painting the app's
+        // pair over them would give a mask a pair of pupils.
+        eyes: [], eyeSize: 2, eyeInk: .light,
+        sweep: .radiate,
+        // The armour, six tones as drawn with the bottom two lifted off the
+        // sheet — see `IRONMAN_RAMP` in `Scripts/trace.py`. The red has the
+        // better part of four thousand pixels to the gold's five hundred and
+        // is the only thing here with six separable tones, so there was
+        // nothing to decide.
+        ramp: ChassisRamp(deep: RGB(0.282, 0.047, 0.039),
+                          shade: RGB(0.353, 0.055, 0.047),
+                          mid: RGB(0.463, 0.035, 0.035),
+                          base: RGB(0.475, 0.082, 0.075),
+                          light: RGB(0.604, 0.110, 0.094),
+                          spec: RGB(0.980, 0.325, 0.325)),
+        // 60, the shelf's number, which every character in a cohort has to
+        // share or the room's row comes out ragged.
+        //
+        // **He is the first one whose tell is deliberately in two places,
+        // and the crop is why.** The thrusters are the tell Rogelio asked
+        // for and they are on rows 114 to 143 — further outside a 60-row
+        // portrait than anything on this shelf has been, Mjolnir included.
+        // The arc reactor is the answer: it is 29 cells on rows 22 to 26, it
+        // is a lamp rather than a costume detail, and lighting it costs
+        // nothing anywhere else. The badge draws the whole sprite and reads
+        // the mood off the jets; the portrait reads it off his chest.
+        headRows: 60,
+        // Startled burns hotter rather than going white. See `Mascot.flare`.
+        flare: .accent, cohort: .marvel, bobScale: 1,
+        mirrored: false,
+        // Bracketed to what is drawn in those 60 rows, which is the whole
+        // figure: his far fist starts at column 23 and his near one ends at
+        // 119. Nothing had to be traded here — he is 97 columns in a
+        // 144-wide frame, so the crop can simply take all of him.
+        headBox: Mascot.HeadBox(x: 23, width: 97),
+        // 96, the shelf's number. His own 97 is within a column of it and
+        // `SpriteLayout.furniture` only has rungs at 3 and 6 — see the
+        // Hulk's note, which is where this field came from.
+        figureWidth: 96,
+        // The jets are a drawing, not a lamp. See `Mascot.shadedTell` — he
+        // is the only character who sets it, and `flare` above is unused
+        // because of it: wide eyes lift the whole flame a rung instead of
+        // painting it one.
+        shadedTell: true)
 }

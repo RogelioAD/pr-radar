@@ -137,6 +137,33 @@ public enum MascotCohort: String, CaseIterable, Sendable {
     public static let ordered: [MascotCohort] = [.og, .space, .october2026,
                                                 .december2026, .marvel,
                                                 .custom]
+
+    /// Shelves this build does not show.
+    ///
+    /// A constant rather than a setting, deliberately. Hiding a shelf is a
+    /// decision about what this build *is*, not a preference somebody tunes —
+    /// so there is no row in settings, no pref, and nothing for a user to find
+    /// switched off and wonder about. Edit this and rebuild.
+    ///
+    /// The characters are still here: their art ships, the test suite still
+    /// holds them to every rule, and `Mascot.all` still lists them. What
+    /// changes is that nothing offers them — see `shown`. Putting a shelf back
+    /// is deleting a line.
+    ///
+    /// The two seasonal shelves are off: twelve characters is a lot to walk
+    /// past to reach the one you want, and the Halloween and Christmas four
+    /// are the ones with a reason to come and go.
+    public static let hidden: Set<MascotCohort> = [.october2026, .december2026]
+
+    /// `ordered`, less the hidden shelves — what every surface walks.
+    ///
+    /// The room, the picker in settings and the click-to-cycle all read this,
+    /// so there is one answer to who is in the cast rather than three that
+    /// have to be kept agreeing.
+    public static var shown: [MascotCohort] { ordered.filter { !hidden.contains($0) } }
+
+    /// Whether this build shows the shelf at all.
+    public var isShown: Bool { !MascotCohort.hidden.contains(self) }
 }
 
 public enum MascotID: String, CaseIterable, Sendable {
@@ -149,7 +176,7 @@ public enum MascotID: String, CaseIterable, Sendable {
     case pine, pebble, dasher, nick
     /// The traced ones. Full-length figures rather than busts, which is what
     /// `headBox` exists to say.
-    case spidey, symbiote, doom, cyclops
+    case spidey, symbiote, doom, cyclops, hulk, thor, ironman
 
     /// The picker, for anyone who finds it by clicking: each character in
     /// turn, then off, then round again.
@@ -158,10 +185,34 @@ public enum MascotID: String, CaseIterable, Sendable {
     /// terminus is what strands someone who clicks one past the last character
     /// — the control goes inert and the context menu becomes the only way back.
     public static func next(after current: MascotID?) -> MascotID? {
-        guard let current, let index = allCases.firstIndex(of: current) else {
-            return allCases.first
+        let cast = shown
+        guard let current, let index = cast.firstIndex(of: current) else {
+            return cast.first
         }
-        return index + 1 < allCases.count ? allCases[index + 1] : nil
+        return index + 1 < cast.count ? cast[index + 1] : nil
+    }
+
+    /// The ids this build offers, in cast order.
+    ///
+    /// `allCases` is still every character the app ships and is what the test
+    /// suite holds to the art rules. This is the shorter list a user can
+    /// actually reach — see `MascotCohort.hidden`.
+    public static var shown: [MascotID] { Mascot.shown.map(\.id) }
+
+    /// A stored choice, as this build can honour it.
+    ///
+    /// `nil` stays `nil`: turning the mascot off is a choice, not a missing
+    /// one. A character on a hidden shelf falls back to the first one that is
+    /// shown, so the badge keeps somebody on it rather than going blank for a
+    /// reason nothing on screen explains.
+    ///
+    /// Read-only — it does **not** write the fallback back to prefs. Hiding a
+    /// shelf is a line in this file, and somebody who deletes that line should
+    /// get their character back rather than find it quietly overwritten the
+    /// one time they ran the build without it.
+    public static func reachable(_ id: MascotID?) -> MascotID? {
+        guard let id else { return nil }
+        return shown.contains(id) ? id : shown.first
     }
 }
 
@@ -265,6 +316,42 @@ public struct Mascot: Identifiable, Sendable, Equatable {
     /// character and every fork's exactly as it was.
     public let figureWidth: Int
 
+    /// How much further than the badge's normal ceiling this character may be
+    /// dragged, as a multiple of it.
+    ///
+    /// 1 for everybody, and 2 for the Hulk, which is the entire joke. The
+    /// ceiling exists because above it the badge stops reading as a Dock peer
+    /// and starts reading as a window — a real constraint, and one the Hulk is
+    /// the single character in this cast who is *supposed* to break. Nobody
+    /// else gets it, because a ceiling everybody can raise is not a ceiling.
+    ///
+    /// A property of the character rather than a rule in the app layer, so the
+    /// floor and ceiling of the slider are always answered by whoever is
+    /// standing on the badge. Switching away from a character with a raised
+    /// one clamps the badge back down — see `AppState.mascot`.
+    public let tileCeiling: Double
+
+    /// Whether this character's tell is a **drawing** rather than a lamp.
+    ///
+    /// Everything that paints a tell — the idle's wave, the blink that
+    /// stands in for a face, the sweep — assigns a tone outright, and for
+    /// eight characters that is exactly right. Their tells are lamps: a
+    /// bulb, a visor, a belt, a spider sense, 150 to 300 cells of something
+    /// that has no inside and is only ever on, half on or off.
+    ///
+    /// Iron Man's thrusters are not that. They are 620 cells drawn with a
+    /// white-hot spine, a body and a dim rim, and an outright assignment
+    /// flattens all of it to one colour — which is two flame-shaped stickers
+    /// where there was fire. So the passes *shift* his cells along the three
+    /// strengths instead, keeping what the art drew and clamping at both
+    /// ends, and the mood still reads because the whole jet moves together.
+    ///
+    /// A flag rather than a rule for everybody, because the lamps genuinely
+    /// want the old behaviour: Spider-Man's sense is 249 cells at full tint
+    /// out of 270, so shifting it is a change nobody can see, and the one
+    /// state that matters for him — the flare — is supposed to be flat.
+    public let shadedTell: Bool
+
     /// The columns a head crop keeps. A struct rather than a tuple because
     /// `Mascot` is `Equatable` and a stored tuple is not something the
     /// compiler will synthesise that for.
@@ -344,7 +431,10 @@ public struct Mascot: Identifiable, Sendable, Equatable {
                 poweredFace: Face? = nil,
                 poweredRamp: ChassisRamp? = nil,
                 headBox: HeadBox? = nil,
-                figureWidth: Int? = nil) {
+                figureWidth: Int? = nil,
+                tileCeiling: Double = 1,
+                shadedTell: Bool = false) {
+        self.shadedTell = shadedTell
         self.powered = powered
         self.poweredFace = poweredFace
         self.poweredRamp = poweredRamp
@@ -366,6 +456,7 @@ public struct Mascot: Identifiable, Sendable, Equatable {
         self.breathes = breathes
         self.mirrored = mirrored
         self.figureWidth = figureWidth ?? sprite.width
+        self.tileCeiling = tileCeiling
     }
 
     /// The row the fire leaves by: just under the coal in his throat.
@@ -423,6 +514,32 @@ public struct Mascot: Identifiable, Sendable, Equatable {
 
     /// Whether this one transforms at all.
     public var hasTwoForms: Bool { powered != nil }
+
+    /// The mark as this character wears it, which for one shelf is not the
+    /// mark the mood asked for.
+    ///
+    /// **A full-length figure does not wear the sleep Z.** It is the only
+    /// mark that describes the character rather than the queue — `bang` and
+    /// `query` are about what is waiting, and stay — and on these five it
+    /// describes something the drawing contradicts. They are supplied art in
+    /// a fixed pose: Hulk is braced with his fists out, Cyclops is firing,
+    /// and none of them has eye boxes to shut, so a Z floats beside somebody
+    /// visibly wide awake and reads as a label rather than as sleep. A bust
+    /// closes its eyes underneath it and the two agree.
+    ///
+    /// Keyed on `headBox` because that is what already means "a full-length
+    /// figure rather than a bust", so a sheet traced next year gets this
+    /// without anybody remembering to ask for it. Deliberately not keyed on
+    /// empty `eyes`: Pine has none either, and his lights going out *is* a
+    /// legible sleep cue that the Z sits happily beside.
+    ///
+    /// They are not left with nothing to say when the queue is put down. The
+    /// tell goes out — see the note on the blink in `Traced.swift` — which is
+    /// these characters' way of closing their eyes, and it is drawn on the
+    /// figure instead of hanging in the gutter next to it.
+    public func wearing(_ mark: Mark) -> Mark {
+        mark == .zzz && headBox != nil ? .none : mark
+    }
 
     /// What a surface showing the character *small* should draw: the head
     /// crop for a full-length figure, and the whole thing for a bust.
@@ -1398,7 +1515,17 @@ extension Mascot {
                                        blip, scoot, wobble, bloop,
                                        boo, flit, gourd, rattle,
                                        pine, pebble, dasher, nick,
-                                       spidey, symbiote, doom, cyclops]
+                                       spidey, symbiote, doom, cyclops, hulk,
+                                       thor, ironman]
+
+    /// The characters this build actually offers, in cast order.
+    ///
+    /// `all` stays the whole cast on purpose: it is what the test suite holds
+    /// to the art rules, and what `named` resolves against, so a saved choice
+    /// naming a hidden character still resolves to that character rather than
+    /// to the fallback. This is the list the room, the picker and the cycle
+    /// walk — see `MascotCohort.hidden`.
+    public static var shown: [Mascot] { all.filter { $0.cohort.isShown } }
 
     /// The characters on one shelf, in cast order.
     public static func cohort(_ cohort: MascotCohort) -> [Mascot] {

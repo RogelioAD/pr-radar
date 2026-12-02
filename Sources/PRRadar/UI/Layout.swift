@@ -21,6 +21,23 @@ enum Layout {
     /// Dock, not the user's own hand.
     static let badgeSizing = BadgeSizing(minimum: 28, maximum: 128)
 
+    /// The same bounds, with whoever is standing on the badge allowed to raise
+    /// the ceiling — see `Mascot.tileCeiling`.
+    ///
+    /// Every reader of the size goes through here rather than through
+    /// `badgeSizing` directly: the slider in settings, the slider on the
+    /// badge's own menu, the corner drag, and the clamp each of them lands on.
+    /// A reader that used the flat ceiling would quietly disagree with the
+    /// others about how far the widget is allowed to go, and the one that
+    /// clamps would win.
+    ///
+    /// `nil` — the mascot turned off — takes the ordinary ceiling. There is no
+    /// character on the badge to earn a bigger one.
+    static func badgeSizing(for mascot: MascotID?) -> BadgeSizing {
+        guard let mascot else { return badgeSizing }
+        return badgeSizing.raised(by: Mascot.named(mascot).tileCeiling)
+    }
+
     /// The "something in here changed" dot, wherever one is drawn.
     ///
     /// One number rather than three. The same signal appears on the footer's

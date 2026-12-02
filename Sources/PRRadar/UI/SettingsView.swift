@@ -291,14 +291,14 @@ struct SettingsView: View {
         // selection is optional matches on the tag's type, and a tag of the
         // non-optional type never equals the binding — which shows as a picker
         // that will not display what is selected.
-        // Grouped the way the mascot room is, because a flat list of twelve
-        // names is a list you read rather than a set you recognise — and the
-        // two places you pick a character should not disagree about how the
-        // cast is organised.
+        // Grouped the way the mascot room is, and over the same shelves,
+        // because a flat list of names is a list you read rather than a set
+        // you recognise — and the two places you pick a character should not
+        // disagree about how the cast is organised, or about who is in it.
         row("Mascot",
             help: "Which character keeps you company, on the badge and in the drawer") {
             Picker("Mascot", selection: $state.mascot) {
-                ForEach(MascotCohort.ordered, id: \.self) { cohort in
+                ForEach(MascotCohort.shown, id: \.self) { cohort in
                     let members = Mascot.cohort(cohort)
                     if !members.isEmpty {
                         Section(cohort.title ?? state.customCohortTitle) {
@@ -325,10 +325,13 @@ struct SettingsView: View {
         // Dragging a corner is the direct way and stays the discoverable one;
         // a slider is what you reach for when the badge is behind a window,
         // or when you want a size rather than a gesture.
+        // The far end moves with the character: the Hulk's ceiling is twice
+        // everybody's, so this slider gets longer when he is the one showing.
+        let sizing = Layout.badgeSizing(for: state.mascot)
         row("Badge size", help: "Drag the badge's corners, or this") {
             Slider(value: Binding(get: { state.badgeTileSize },
                                   set: { onBadgeSize($0) }),
-                   in: Layout.badgeSizing.minimum...Layout.badgeSizing.maximum)
+                   in: sizing.minimum...sizing.maximum)
                 .controlSize(.mini)
                 .frame(width: 110)
                 .accessibilityLabel("Badge size")

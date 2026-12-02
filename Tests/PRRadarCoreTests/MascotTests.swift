@@ -207,23 +207,61 @@ final class MascotTests: XCTestCase {
     /// The head *box* is different. It is a number measured off the figure,
     /// and when it is short the tell it cuts does not move or disappear from
     /// anything you would be looking at while setting it — it simply stops
-    /// being drawn in the one place the mood is supposed to read. So what is
-    /// pinned here is narrow and exact: of the tell the row crop keeps, the
-    /// box may not then clip any of it sideways.
+    /// being drawn in the one place the mood is supposed to read.
     ///
     /// It is not hypothetical. An earlier Doom fired three beams across
     /// columns 83 to 95 and inherited this shelf's `width: 92`, which took
     /// 100 of his 212 tell cells while every row of them sat well inside
     /// `headRows`.
+    ///
+    /// **What is pinned is that the box never slices a tell.** It used to be
+    /// that the box could not clip any of the tell the row crop kept, full
+    /// stop, and Thor is where that stopped being the right rule rather than
+    /// a coincidence of the cast. He is 172 columns wide and his tell is in
+    /// two places — Mjolnir at the end of one arm, the gold on his helmet and
+    /// belt — so a box tight enough to be a portrait of his *head* cannot
+    /// also reach a hammer at the far side of the frame, and widening it to
+    /// 143 would make the portrait a strip of scenery with a face in it.
+    ///
+    /// Slicing is the fault; excluding is a framing decision. So the tell is
+    /// grouped into connected runs, and each run has to be wholly kept or
+    /// wholly left out, with at least one kept — which fails the old Doom
+    /// exactly as before, because his three beams were one run with the box
+    /// through the middle of them, and passes Thor, whose hammer and whose
+    /// gold are two runs with nothing between.
     func testNoMascotCropsSidewaysToATellItCannotShow() {
         for mascot in Mascot.all {
             guard let box = mascot.headBox else { continue }
-            let cropped = mascot.tell.filter { $0.y < mascot.headRows }
-            let clipped = cropped.filter { $0.x < box.x || $0.x >= box.x + box.width }
-            XCTAssertTrue(clipped.isEmpty,
-                          "\(mascot.name) crops \(clipped.count) cells of its tell "
-                          + "away sideways: the head box is columns \(box.x) to "
-                          + "\(box.x + box.width - 1)")
+            let cropped = Set(mascot.tell.filter { $0.y < mascot.headRows })
+            guard !cropped.isEmpty else { continue }
+            let inside = { (p: Point) in p.x >= box.x && p.x < box.x + box.width }
+
+            // 4-connected runs, so a diagonal spray counts as one object the
+            // way the eye reads it.
+            var seen: Set<Point> = []
+            var kept = 0
+            for start in cropped where !seen.contains(start) {
+                var stack = [start], run: [Point] = []
+                seen.insert(start)
+                while let p = stack.popLast() {
+                    run.append(p)
+                    for q in [Point(p.x + 1, p.y), Point(p.x - 1, p.y),
+                              Point(p.x, p.y + 1), Point(p.x, p.y - 1)]
+                    where cropped.contains(q) && !seen.contains(q) {
+                        seen.insert(q)
+                        stack.append(q)
+                    }
+                }
+                let within = run.filter(inside).count
+                XCTAssertTrue(within == 0 || within == run.count,
+                              "\(mascot.name) has the head box through the middle of a "
+                              + "tell: \(within) of \(run.count) cells kept, box is "
+                              + "columns \(box.x) to \(box.x + box.width - 1)")
+                if within == run.count { kept += run.count }
+            }
+            XCTAssertGreaterThan(kept, 0,
+                                 "\(mascot.name)'s portrait keeps no tell at all, so it "
+                                 + "cannot show a mood anywhere a portrait appears")
         }
     }
 
@@ -883,7 +921,11 @@ final class CounterGlyphTests: XCTestCase {
 
 final class MascotCycleTests: XCTestCase {
 
-    let everyone = MascotID.allCases
+    /// The cast the cycle walks, which is what this build *offers* rather
+    /// than everything it ships. `MascotID.allCases` is the longer list and
+    /// stays the one the art rules are checked against — see
+    /// `MascotCohort.hidden`.
+    let everyone = MascotID.shown
 
     /// The regression this exists for: clicking one past the last character
     /// used to land on "off" and stop, because the off state drew inert art
@@ -917,6 +959,277 @@ final class MascotCycleTests: XCTestCase {
         XCTAssertEqual(MascotID.next(after: nil), everyone.first)
     }
 
+    // MARK: - The sleep mark
+
+    /// The sleep moods, which are the three that ask for a `zzz`.
+    private static let sleepMoods: [Mood] = [.asleep, .dozing, .stirring]
+
+    /// A full-length figure never wears the Z.
+    ///
+    /// Checked through the layout rather than on `wearing` alone, because the
+    /// rule is only worth anything if both places that add a mark layer go
+    /// through it — `perch` and `widget` each had their own copy of the call.
+    /// The gutter starts one unit past the character, so a lit cell out there
+    /// is a mark and nothing else.
+    func testAFullLengthFigureNeverWearsTheSleepMark() {
+        for mascot in Mascot.all where mascot.headBox != nil {
+            for mood in Self.sleepMoods {
+                let style = mood.style
+                for frame in 0..<24 {
+                    let layout = SpriteLayout.perch(mascot: mascot, style: style,
+                                                    frame: frame, blink: false)
+                    let gutter = mascot.sprite.width + SpriteLayout.unit(for: mascot)
+                    for y in 0..<layout.height where layout.isLit(x: gutter, y: y) {
+                        XCTFail("\(mascot.name) wears a mark in \(mood) at frame \(frame)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// A bust still does, and that is the half worth keeping: it shuts its
+    /// eyes underneath the Z and the two agree.
+    func testABustStillWearsTheSleepMark() {
+        let busts = Mascot.all.filter { $0.headBox == nil }
+        XCTAssertFalse(busts.isEmpty, "there should still be busts in the cast")
+        for mascot in busts {
+            let style = Mood.asleep.style
+            let worn = (0..<24).map { mascot.wearing(style.mark(frame: $0)) }
+            XCTAssertTrue(worn.contains(.zzz),
+                          "\(mascot.name) lost the Z and should not have")
+        }
+    }
+
+    /// Only the Z is dropped. `bang` and `query` are about what is waiting in
+    /// the queue rather than about the character, so a figure keeps them —
+    /// losing those would take the alarm off the one shelf most likely to be
+    /// on the badge.
+    func testAFigureKeepsEveryMarkThatIsNotTheSleepOne() {
+        for mascot in Mascot.all where mascot.headBox != nil {
+            for mark in Mark.allCases where mark != .zzz {
+                XCTAssertEqual(mascot.wearing(mark), mark,
+                               "\(mascot.name) dropped \(mark)")
+            }
+            XCTAssertEqual(mascot.wearing(.zzz), .none)
+        }
+    }
+
+    /// The gutter is reserved either way.
+    ///
+    /// `SpriteLayout` keeps the mark's width in the block whether or not one
+    /// is showing, so the header does not reflow every time a mark blinks
+    /// out. Dropping the Z must not have quietly started reflowing it.
+    func testDroppingTheMarkDoesNotNarrowTheBlock() {
+        for mascot in Mascot.all where mascot.headBox != nil {
+            let asleep = SpriteLayout.perch(mascot: mascot, style: Mood.asleep.style,
+                                            frame: 0, blink: false)
+            let alarmed = SpriteLayout.perch(mascot: mascot, style: Mood.alarmed.style,
+                                             frame: 0, blink: false)
+            XCTAssertEqual(asleep.width, alarmed.width, "\(mascot.name)")
+        }
+    }
+
+    // MARK: - Shelves this build does not show
+
+    // Deliberately none of these names October or December. The whole point
+    // of `MascotCohort.hidden` is that it is a line somebody edits, and a test
+    // that pinned today's contents would have to be edited in step with it —
+    // which turns a one-line change into a two-line one for no gain. What is
+    // pinned is that hiding a shelf *works*, and works everywhere.
+
+    /// The three surfaces that offer a character all read the same list.
+    ///
+    /// This is the fault worth guarding: hiding a shelf in the room while the
+    /// settings picker still lists it, or while clicking the badge still
+    /// cycles into it, leaves characters reachable by some routes and not
+    /// others — which reads as the app losing track of its own cast.
+    func testNothingOffersACharacterFromAHiddenShelf() {
+        let hidden = Mascot.all.filter { !$0.cohort.isShown }.map(\.id)
+        guard !hidden.isEmpty else { return }
+
+        for id in hidden {
+            XCTAssertFalse(MascotID.shown.contains(id),
+                           "\(id) is on a hidden shelf but still in the cycle")
+            XCTAssertFalse(MascotGrid.shelves.flatMap(\.members).contains { $0.id == id },
+                           "\(id) is on a hidden shelf but still in the room")
+        }
+        XCTAssertFalse(MascotCohort.shown.contains { !$0.isShown },
+                       "a hidden shelf is still in the list the picker walks")
+    }
+
+    /// Hiding a shelf hides it; it does not delete the characters. Their art
+    /// still ships and every rule in this file still applies to it, which is
+    /// what makes putting a shelf back a one-line change rather than a
+    /// restoration.
+    func testAHiddenCharacterIsStillPartOfTheCast() {
+        for mascot in Mascot.all where !mascot.cohort.isShown {
+            XCTAssertEqual(Mascot.named(mascot.id).id, mascot.id,
+                           "\(mascot.name) no longer resolves to himself")
+            XCTAssertTrue(MascotID.allCases.contains(mascot.id))
+        }
+        XCTAssertEqual(Set(Mascot.shown.map(\.id)).subtracting(Mascot.all.map(\.id)), [],
+                       "the shown cast has somebody the app does not ship")
+    }
+
+    /// A choice saved while a shelf was showing.
+    ///
+    /// Falls back to a character rather than to nothing: a blank badge is what
+    /// turning the mascot off looks like, and that is a thing the user does on
+    /// purpose. `nil` stays `nil` for the same reason — it is a choice, not a
+    /// character that went missing.
+    func testAStoredChoiceOnAHiddenShelfFallsBackToTheFirstShownOne() {
+        XCTAssertNil(MascotID.reachable(nil), "off is a choice, not a casualty")
+        for id in MascotID.shown {
+            XCTAssertEqual(MascotID.reachable(id), id, "\(id) is shown and should survive")
+        }
+        for mascot in Mascot.all where !mascot.cohort.isShown {
+            XCTAssertEqual(MascotID.reachable(mascot.id), MascotID.shown.first,
+                           "\(mascot.name) should fall back to the first shown character")
+        }
+    }
+
+    /// The banner never points at a shelf the room does not draw.
+    func testTheAnnouncedCohortIsOneYouCanActuallyGoAndSee() {
+        guard let announced = NewCastNotice.cohort else { return }
+        XCTAssertTrue(announced.isShown,
+                      "\(announced) is announced but hidden")
+        XCTAssertTrue(MascotGrid.shelves.contains { $0.cohort == announced })
+    }
+
+    /// The app icon is drawn from a character this build offers. It took
+    /// `MascotID.allCases[0]` before, which is only the same thing while the
+    /// first shelf is showing.
+    func testTheIconUsesACharacterThisBuildShows() {
+        XCTAssertTrue(IconArt.mascot.cohort.isShown)
+        XCTAssertEqual(IconArt.mascot.id, MascotID.shown.first)
+    }
+
+    // MARK: - Iron Man's two tells
+
+    /// His tell is in two places and only one of them survives the portrait.
+    ///
+    /// This is the trade the figure was built on, so it is worth pinning
+    /// both halves of. The thrusters are what Rogelio asked for and they are
+    /// the bottom thirty rows of the frame — further outside a 60-row crop
+    /// than anything on this shelf, Mjolnir included. Thor takes that loss
+    /// and his portrait carries no mood at all. Iron Man does not have to,
+    /// because the arc reactor is a lamp on his chest: it sits inside the
+    /// crop, it costs nothing anywhere else, and it is why the drawer can
+    /// read him.
+    ///
+    /// If the figure is ever rescaled or renudged, the half that breaks
+    /// first is the reactor — the jets are found from the boots and follow
+    /// them, while the reactor is a box measured off the sheet.
+    func testIronManIsReadableFromHisChestAndFromHisFeet() {
+        let art = Mascot.ironman.sprite
+        let tell = art.litPoints.filter { Mascot.ironman.isTell(art[$0.x, $0.y]) }
+
+        let onTheChest = tell.filter { $0.y < Mascot.ironman.headRows }
+        XCTAssertFalse(onTheChest.isEmpty,
+                       "the portrait crops Iron Man to no tell at all")
+        XCTAssertTrue(onTheChest.allSatisfy { (20...30).contains($0.y) },
+                      "the reactor has drifted off his chest")
+
+        let boots = art.litPoints.filter { art[$0.x, $0.y]?.isChassis == true }.map(\.y).max()
+        let jets = tell.filter { $0.y > Mascot.ironman.headRows }
+        XCTAssertTrue(jets.allSatisfy { $0.y > boots! },
+                      "a thruster is burning somewhere other than under his boots")
+        XCTAssertGreaterThan(jets.count, onTheChest.count * 10,
+                             "the jets are meant to be the bigger half of the tell")
+    }
+
+    /// Two jets, not one and not three.
+    ///
+    /// `Scripts/trace.py` places them by finding the two connected shapes in
+    /// the bottom of the figure, which is the right way round — a pair of
+    /// hard-coded columns would be wrong the first time he moved — but it
+    /// means the drawing is what decides how many there are. A figure traced
+    /// with his feet together would come back with the flames merged into
+    /// one plume under the middle of him, which is a rocket rather than a
+    /// man in a suit.
+    func testIronManHasAJetUnderEachBoot() {
+        let art = Mascot.ironman.sprite
+        let flames = art.litPoints.filter {
+            Mascot.ironman.isTell(art[$0.x, $0.y]) && $0.y > Mascot.ironman.headRows
+        }
+        var columns = Set(flames.map(\.x))
+        var plumes = 0
+        while let seed = columns.min() {
+            plumes += 1
+            var run = seed
+            while columns.contains(run) { columns.remove(run); run += 1 }
+        }
+        XCTAssertEqual(plumes, 2, "Iron Man should be standing on two flames")
+    }
+
+    /// The jets keep their shading through every pass that paints a tell.
+    ///
+    /// Three separate passes used to flatten them, and each one looked
+    /// reasonable on its own: the idle picked a tone from distance, the
+    /// eyeless blink painted every lamp one colour, and the sweep's band
+    /// assigned three. All three *assign*, which is right for a lamp and
+    /// wrong for a drawing — and 620 cells of flame with a white-hot spine
+    /// and a dim rim is a drawing. The symptom was that the thrusters only
+    /// had an inside in `good`, the one state where no pass touched them.
+    ///
+    /// `.shut` is deliberately not here. That is the parked state, the
+    /// flame is banked right down, and flat is what banked looks like.
+    func testIronManSJetsKeepTheirShadingInEveryLiveState() {
+        let man = Mascot.ironman
+        let states: [(String, EyePattern, Bool)] = [
+            ("idling", .open, false),
+            ("sweeping", .open, true),
+            ("wide-eyed", .wide, false),
+            ("glancing", .glance, false),
+        ]
+        for (name, eyes, sweeping) in states {
+            for tick in 0..<12 {
+                let grid = man.frame(eyes: eyes, frame: tick, sweeping: sweeping)
+                let jets = Set(grid.litPoints
+                    .filter { $0.y > man.headRows }
+                    .compactMap { grid[$0.x, $0.y] }
+                    .filter { man.isTell($0) })
+                XCTAssertGreaterThan(
+                    jets.count, 1,
+                    "Iron Man's jets are one flat colour while \(name), frame \(tick)")
+            }
+        }
+    }
+
+    /// And nobody else was dragged onto that path. The lamps want the old
+    /// behaviour — Spider-Man's sense is 249 of 270 cells at full tint, and
+    /// his flare is supposed to be flat.
+    func testOnlyIronManHasADrawnTell() {
+        let shaded = Mascot.all.filter(\.shadedTell)
+        XCTAssertEqual(shaded.map(\.id), [.ironman],
+                       "\(shaded.map(\.name)) claim a drawn tell; only Iron Man should")
+    }
+
+    // MARK: - Who is allowed to be enormous
+
+    /// Exactly one character may be dragged past the badge's normal ceiling.
+    ///
+    /// Written as "one" rather than "the Hulk has 2", because the thing worth
+    /// protecting is the scarcity. The ceiling is there because above it the
+    /// badge stops reading as a Dock peer, and a ceiling everybody can raise
+    /// is not a ceiling — the next traced character that looks big in its
+    /// sheet is exactly how that happens by accident.
+    func testOnlyOneCharacterCanOutgrowTheBadge() {
+        let large = Mascot.all.filter { $0.tileCeiling > 1 }
+        XCTAssertEqual(large.map(\.id), [.hulk],
+                       "\(large.map(\.name)) can outgrow the badge; only the Hulk should")
+        XCTAssertEqual(Mascot.hulk.tileCeiling, 2)
+    }
+
+    /// Nobody declares a ceiling that would *shrink* them. `BadgeSizing`
+    /// ignores it, so this is about the declaration rather than the effect:
+    /// a number below 1 in this field means somebody misread what it does.
+    func testNoCharacterAsksToBeSmallerThanTheShelf() {
+        for mascot in Mascot.all {
+            XCTAssertGreaterThanOrEqual(mascot.tileCeiling, 1, "\(mascot.name)")
+        }
+    }
+
     // MARK: - Which shelf each one sits on
 
     /// `.custom` is the default so a fork keeps compiling, which means nothing
@@ -935,7 +1248,7 @@ final class MascotCycleTests: XCTestCase {
         XCTAssertEqual(Mascot.cohort(.space).map(\.id), [.blip, .scoot, .wobble, .bloop])
         XCTAssertEqual(Mascot.cohort(.october2026).map(\.id), [.boo, .flit, .gourd, .rattle])
         XCTAssertEqual(Mascot.cohort(.marvel).map(\.id),
-                       [.spidey, .symbiote, .doom, .cyclops])
+                       [.spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .ironman])
         XCTAssertEqual(Mascot.cohort(.december2026).map(\.id),
                        [.pine, .pebble, .dasher, .nick])
         XCTAssertEqual(Mascot.cohort(.custom).map(\.id), [],
@@ -969,18 +1282,34 @@ final class MascotCycleTests: XCTestCase {
         }
     }
 
-    /// The room lays the cast out four to a row, so a shelf that wraps onto a
-    /// part-empty line looks like a mistake.
+    /// A shelf splits into full rows and at most one short one, at the end.
     ///
-    /// A shelf *shorter* than one row does not wrap and does not look like
-    /// one: Marvel is three, deliberately, because that is how many sheets
-    /// have been traced. Five or six is the shape this is really guarding
-    /// against — a full row and then a stub.
-    func testEveryShelfFillsWholeRowsOrIsASingleShortRow() {
-        for cohort in MascotCohort.ordered where cohort != .custom {
-            let count = Mascot.cohort(cohort).count
-            XCTAssertTrue(count % MascotGrid.columns == 0 || count < MascotGrid.columns,
-                          "\(cohort) has \(count), which wraps and leaves a stub")
+    /// This used to insist no shelf ever wrapped onto a part-empty line at
+    /// all — a count that was either a multiple of four or less than four.
+    /// That held while every shelf was exactly four and Marvel was filling up
+    /// towards it, and it stopped holding the moment Marvel went to five:
+    /// the rule would have had the room wait for three more traced sheets
+    /// before it could show the fifth character, which is the tail wagging
+    /// the dog.
+    ///
+    /// What is actually worth pinning is that a short row is short *at the
+    /// end* and that the room pads it rather than stretching it. The second
+    /// half is what the old rule was really protecting — a part-empty line
+    /// looks like a mistake if its three characters spread across the whole
+    /// drawer — and `MascotRoomView` answers it with empty slots, so a
+    /// wrapped shelf keeps its columns.
+    func testAShelfSplitsIntoFullRowsAndOneShortLastOne() {
+        for shelf in MascotGrid.shelves {
+            let rows = shelf.rows
+            XCTAssertEqual(rows.flatMap { $0 }.map(\.id), shelf.members.map(\.id),
+                           "\(shelf.cohort) loses or reorders somebody on the way into rows")
+            for row in rows.dropLast() {
+                XCTAssertEqual(row.count, MascotGrid.columns,
+                               "\(shelf.cohort) has a short row that is not the last")
+            }
+            let last = rows.last?.count ?? 0
+            XCTAssertTrue((1...MascotGrid.columns).contains(last),
+                          "\(shelf.cohort) ends on a row of \(last)")
         }
     }
 

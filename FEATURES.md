@@ -77,6 +77,23 @@ sizes. Below the floor the counter's 3×5 digits stop being a number; above the
 ceiling it stops reading as a Dock peer and starts reading as a window. Your
 size is remembered across restarts, like the position.
 
+**Unless the Hulk is showing, in which case the ceiling is 256.** He is the
+one character allowed past it and the only one who will ever be — a ceiling
+everybody can raise is not a ceiling, and the reason for this one is real.
+The slider in settings, the slider on the badge's own right-click menu and
+the corner grips all get longer together, because all three ask the same
+character the same question.
+
+The floor does not move with it. That is set by the counter's digits going
+illegible, which is a fact about the digits rather than about who is standing
+next to them — and a Hulk who could also be dragged to half the size of
+everybody else is not the joke.
+
+Switching to another character **clamps the badge back down** to 128 if it
+was above it. Switching *to* him changes nothing on screen: it raises what
+the badge may be dragged to, so the gag is that you can make him enormous
+rather than that he arrives that way and has to be put back.
+
 **The badge rests exactly where you let go.** Nothing snaps.
 
 That is a deliberate reversal. A sprite is only crisp when one source pixel
@@ -1007,13 +1024,13 @@ dimmest rung of any accent.
 | **Dasher** | a reindeer. You know which part of him takes the colour |
 | **Nick** | Santa; the bobble on his hat and his nose carry the mood, and his sweep crosses him twice |
 
-**Marvel** — four, and undated. The shelves before it are seasonal and there
+**Marvel** — seven, and undated. The shelves before it are seasonal and there
 will be another December; this one is a publisher. It was called Spider-Verse
 for exactly as long as it held only Spider-Man; Doom is a Fantastic Four
 villain, and a shelf titled for one character's corner that holds somebody
 from another is a label doing the opposite of its job. It is also the first
 shelf that is **traced rather than drawn**: the art was supplied as sprite
-sheets and imported through `Scripts/trace.py`, which is why all four are
+sheets and imported through `Scripts/trace.py`, which is why all of them are
 `mirrored: false` — the stances are asymmetric on purpose and folding one in
 half to satisfy the symmetry tests would destroy the pose the art was supplied
 for.
@@ -1129,6 +1146,9 @@ badge, which draws the whole sprite, is where a mood is read.
 |---|---|
 | **Doom** | the gold at his belt and collar is the tell. The only one whose palette had to be measured back out of a JPEG |
 | **Cyclops** | the optic blast is the tell. The only one where what he is famous for and what the app needed were already the same object |
+| **Hulk** | the belt and his bared teeth are the tell. The only one allowed to outgrow the badge |
+| **Thor** | Mjolnir and the gold are the tell. The widest figure on the shelf, and the only one whose frame had to grow for it |
+| **Iron Man** | the thrusters under his boots and the arc reactor are the tell. The only figure traced 1:1, the only one carrying art this app drew, and the only one whose tell is shaded rather than lit |
 
 **Cyclops** came off the *X-Men: Mutant Apocalypse* rip (credited on the sheet
 to Cabanaman), and he is the easy one — every other character on this shelf
@@ -1161,13 +1181,286 @@ the quiet state the blast comes out the same colour as the costume. It still
 reads, because the beam hangs in empty space rather than over him — but it is
 the one mood where he does not look like he is firing something.
 
+**The Hulk** arrived on the cleanest sheet this pipeline has had: sixteen
+colours, no anti-aliasing, and a page that is a single RGB used nowhere in
+the drawing. That last one matters more than it sounds. The default
+background test also treats anything above 238 in all three channels as page,
+and his teeth and belt buckle are drawn in pure white — left to the
+threshold they would have traced in as holes in his face. Naming the page
+outright is what keeps them.
+
+He is the first figure on the shelf who is **wider than he is tall**: 152 ×
+136 is an aspect of 1.12 against the cell's 0.67, so the shelf's 127 rows come
+out 142 columns across. Cyclops's 144-wide frame takes him with a column of
+margin either side, so there is no new frame width — but he is the one
+character framed on his **figure** rather than his head. His skull centres on
+column 107 while the figure centres on 93.5, because the arm on that side is
+thrown further out; anchoring on the head would have cost him a fist, or
+needed 168 columns to keep it. The rule that frames on the head is there so a
+two-form character does not jump sideways when it changes form, and a
+single-form figure has nothing to jump against.
+
+Three more things his sheet decided:
+
+- **The greens are the ramp, and for once it was not a judgement call.** Five
+  tones of pure green stepping by exactly 32/255 — as close to a ramp somebody
+  authored on purpose as this shelf has seen — against 2,790 maroon pixels
+  for the trousers. Nothing else in the palette is remotely that hue. A sixth
+  rung is carried on past the brightest, because `Expression` reaches past the
+  top of a ramp when a character flares and repeating the fifth flares him
+  into a flat patch.
+- **The trousers are why the palette grew a `maroon` pair.** They run from
+  0.145 luminance down to 0.038 — a dark red-purple — and the palette owned
+  nothing of the sort. Both approximations were tried and both were visibly
+  wrong on a quarter of him: `crimson`, the only warm slot near the hue, sits
+  at 0.37 and previewed as salmon pink, and the neutral darks that do match
+  the value took the trousers to charcoal and left him green with grey shorts.
+  The ramp is the one slot that can hold an arbitrary colour and his is the
+  green, so two fixed tones were added instead — a pair, following the metals,
+  because the sheet draws a lit face and a shadow and one tone flattens the
+  folds.
+- **His teeth are part of the tell, and that was not decoration.** The belt
+  traces to rows 63–73 and this shelf crops its portraits at 60 — a crop every
+  character on it shares, so it was not his to move — which would have left
+  his portrait with no mood on it anywhere. The teeth are the same four greys
+  in the same costume, they land on rows 19–28, and they put 22 tell cells
+  inside the crop. The badge draws the whole sprite and reads the mood off the
+  belt; the portrait reads it off his snarl. His one visible eye goes with
+  them: Spider-Man's lenses are held out of the tell because a mask whose eyes
+  change colour is somebody else's mask, and an eye that lights up when the
+  Hulk is angry is not the same kind of claim.
+
+His portrait box is the one that stops short of what is drawn. Those 60 rows
+run columns 1 to 119 — he is all shoulder — but the room frames a portrait
+leading-aligned, so anything that does not fit comes off the right, and he is
+drawn in profile looking right with his head at columns 70 to 98. Cyclops gets
+away with 109 for the opposite reason: his head is at the left of his box and
+what overruns is the tip of his beam. The same number on Hulk would have
+trimmed his face, so his box ends at 103 and spends the loss on the fist at
+the far side.
+
+He has Cyclops's consequence, in his own colour: he is green and `good` is
+green, so in the all-clear the belt comes out close to the body it is buckled
+round. It is not quite Cyclops's problem — the accent green is a softer,
+greyer green than the pure greens he is drawn in, and the belt has black in
+it either side — so it reads as a band rather than disappearing. But `good`
+is the one mood where the tell is a change in shade instead of a change in
+colour. Every other state is unmissable: the belt and his bared teeth go amber
+together on `attention`, and red on `bad`, which is the one that matters.
+
+**Thor** came in as the worst sheet by compression and the best by what is
+under it: a JPEG of 49,739 colours for a drawing made of about forty, twice
+Doom's damage — but the drawing beneath is an **8× upscale of an 80×60
+sprite**. The period was measured rather than guessed, by summing
+column-to-column change energy and folding it modulo N, which peaks hardest at
+8; taking the median of each block's inner 4×4 brings 49,739 colours back to a
+clean native grid. His palette is then recovered from that grid and each cell
+takes the mode of a snapped vote, which is Doom's mechanism on a sheet that
+happens to have a block grid underneath it as well.
+
+Three things his sheet decided:
+
+- **Nothing is cropped, and that is what the 176-column frame is for.** He is
+  80×59 native, an aspect of 1.36 against the cell's 0.67 — twice as wide for
+  his height as the frame wants, and wider than the Hulk, who held the record
+  at 1.12. At the shelf's 127 rows that is 173 columns, so the existing
+  144-wide frame would have taken 29 of them, and there are no 29 columns on
+  this drawing that are not the cape, the hammer or his fist. A frame is cheap
+  and a limb is not, and the badge scales a character by its *height*, so the
+  extra width costs nothing where he is most often seen.
+- **The price is paid in the drawer.** A portrait crops to the head, and
+  Mjolnir is at the end of an outstretched arm on the far side of the frame,
+  so no portrait of his face can contain it. The badge draws the whole sprite
+  and is where his mood is read.
+- **The bottom two rungs of his ramp are lifted off what the sheet draws**,
+  which is the one place his colour is not the sheet's. He is painted against
+  pure black, so his dark end was free to run to a luminance of 0.12 — almost
+  exactly the drawer's own material. Drawn as sampled, the tunic, the greaves
+  and both boots sat *on* the background rather than on top of it and a third
+  of him read as a hole. Only the floor came up; the hue and the spacing are
+  his.
+
+**Only Mjolnir's edge lights up, and its faces stay steel.** Four versions
+got this wrong before the reason was clear, and the reason is structural
+rather than a number to tune: `accent` is *one* colour at three strengths,
+and the hammer head is 339 cells of a single rung, so painting the whole
+thing in the tell replaces a six-rung drawing with one saturated shape
+however the strengths are assigned. It came out as a hammer-shaped sticker,
+and moving rungs around between the three strengths never fixed it.
+
+Drawn in its own steel the block has everything the artist put there — a pale
+top face, a mid side turning away, a darker underside, hard edges between
+them — so that is what is kept, and the mood is carried by a two-cell rim
+around it instead. The rim takes its strength from the rung underneath, which
+is what stops the outline being as flat as the fill was: the lit top edge
+comes out at full tint and the underside at the dimmest, so it reads as light
+running round a solid object rather than as a halo stuck on one.
+
+**His tell is in two places, and the second half was not optional.** Mjolnir
+was the first answer and it failed in the one state that matters: the cape is
+crimson, `bad` is red, and unlike Cyclops's beam the hammer hangs directly
+over the cloth rather than out in clear air — so the tell went invisible
+exactly when something was broken. The gold on his helmet, the straps across
+his chest and his belt sit on blue armour and read in every state, and they
+are inside the portrait crop as well, which gives the drawer a mood the hammer
+never could. The same shape as the Hulk's belt-and-teeth, for the same reason.
+
+Two details underneath that. The gold is separated from the browns beside it
+**by saturation rather than hue** — both run 26–42°, but the costume's metal
+sits at 0.80 and above while the haft's leather and the shadow under his jaw
+sit at 0.45 to 0.53, and sorted by hue alone the leather came with it and his
+forearm flashed. And his hair stays blond: it is saturated enough to pass that
+test and is held out by hand, the same call that keeps Spider-Man's lenses and
+the symbiote's spider white.
+
+**Iron Man** is the one figure here that is traced **1:1**. He measures
+97 × 113 on the sheet and the scale is exactly 1.0, so one drawn pixel becomes
+one cell: no average, no vote, no snap, nothing dropped. Everybody else on
+this shelf is being resampled onto a grid that does not match theirs, and the
+whole of the apparatus for that — Doom's recovered palette, Thor's 8× block
+grid, the mode over a snapped vote — exists because of the mismatch. Where
+there is no mismatch there is nothing to decide.
+
+It costs a frame and seven rows at the top. At 1:1 he is 97 columns and the
+standard box is 96, one short, so he goes in the 144 Cyclops and the Hulk
+already use rather than being scaled by 0.99 to save a column. And his
+`head_row` is 1 rather than the shelf's 8, which is the thruster budget: his
+body wants 113 of the 144 rows and the flames want the rest, so the spare
+rows above his helmet are spent below his boots instead. That is Spider-Man's
+reasoning — he starts at row 0 so the sense above his head is not clipped —
+applied at the other end of the figure. He comes out 113 rows against the
+shelf's 127, so he is the small one on it, and that was taken knowingly: a
+hovering figure with full jets is the pose, and the alternative was nine rows
+of flame under a full-size figure.
+
+**The flames are drawn rather than traced, and they are the only art in this
+file this app made.** The sheet has him braced on both feet with nothing
+under them; the thrusters are what Rogelio asked for as the tell. The outline
+is a teardrop — one jet per boot, straight down, opening out through its
+first third and coming to a point after it — and the jets are **found rather
+than placed**, as the two connected runs of lit cells in the bottom fourteen
+rows of the body, so renudging the figure moves them with it. Both plumes are
+the same length whatever row their boot lands on, because two engines at the
+same throttle under feet at different heights is what a hover looks like;
+running both to the frame's bottom edge instead made one half as long again
+as the other, which reads as a figure falling over.
+
+**Inside the outline there are four things.** A **white-hot tongue** at each
+nozzle, in `cream` rather than the accent — fire is white where it is hottest
+and takes its colour on the way out, so about four rows of the thirty stay
+white in every state. That is the same call that keeps Thor's hair blond, and
+it earns its keep twice: it gives the tinted part of the flame something to
+be brighter *than*. A **heat that falls across the plume as well as down it**,
+so the spine, the body and the rim land on three different rungs at the same
+height — a flame banded straight across is a stack of coloured bars. A
+**wobble** on the inside to match the flicker on the silhouette, because
+three perfectly nested teardrops are tidier than fire ever is. And a **frayed
+tip**: the last four rows drop every third cell on the diagonal, so the jet
+comes apart rather than ending on a drawn edge.
+
+**None of which reached the screen at first**, and the reason is worth
+recording because it is a rule the whole cast had been following without
+anybody noticing. Three passes paint a tell — the idle's wave, the blink that
+stands in for a face on the eyeless characters, and the sweep — and all three
+*assign* a tone outright. For a lamp that is exactly right: a bulb, a visor,
+a belt, a spider sense is 150 to 300 cells of something with no inside, only
+ever on, half on or off. Iron Man's jets are 620 cells of drawing, and an
+outright assignment flattened every one of them to a single colour. The
+symptom was that the thrusters only had an inside in `good` — the one state
+where none of the three happened to run.
+
+So he sets `shadedTell`, and on that path the passes **shift** his cells along
+the three strengths instead of painting them one, clamped at both ends: a dim
+rim cell can warm but never beat the spine, a bright spine cell can dim but
+never go dark, and the order the drawing established survives. The mood still
+reads, because the whole jet moves together. He is the only character who
+sets it — the lamps genuinely want the old behaviour, and Spider-Man's flare
+is supposed to be flat.
+
+His idle is his own for the same reason. The reactor keeps the shelf's
+outward wave, which on a 29-cell patch is a pulse; the jets get a band
+travelling *down* them, three rows at a time, with each column offset by up
+to two rows first. Without that offset the band is a ruler-straight stripe
+the full width of the plume and two of them crossing a jet reads as a
+segmented tube; with it the stripe breaks into chevrons that run down the
+flame, which is what a lick is.
+
+**His tell is in two places, and for once that was free.** The thrusters are
+rows 114 to 143 — further outside a 60-row portrait crop than anything on
+this shelf has been, Mjolnir included. Thor takes that loss and his portrait
+carries no mood at all. Iron Man does not have to, because the arc reactor is
+a lamp on his chest rather than a costume detail: 29 cells on rows 22 to 26,
+inside the crop, costing nothing anywhere else. The badge draws the whole
+sprite and reads the mood off the jets; the drawer reads it off his chest.
+
+The reactor has to be promoted **positionally**, which is Mjolnir's problem
+in miniature. Its core is pure white and its ring a pale blue, and the sheet
+draws two loose pixels of exactly those two colours on his cheek beside the
+left eye slit — a glint on the mask, not a lamp. Mapped by colour they would
+have lit up with the mood, which puts a second reactor on his face. So the
+table files all four pale tones under `silver` and a box measured off the
+sheet promotes the ones inside it; the cheek keeps its glint in silver, which
+is what a glint is.
+
+Two things about his palette. **Forty-seven reds for six rungs**, and
+forty-one of them are a single pixel each: the sheet has been through a lossy
+re-save, so under the seven tones somebody chose there is a haze of
+near-misses. They are *listed* rather than snapped, which is the opposite of
+what Doom's sheet and Thor's needed — snapping is for art being scaled down,
+where a cell covers two dozen source pixels and the damage is outvoted, and
+at 1:1 there is no vote to hold. And **the bottom two rungs are lifted**, the
+bargain Thor's ramp makes: his drawn ramp is bottom-heavy, the deepest two
+land at 0.075 and 0.098 luminance, and drawn as sampled a seventh of him sat
+*in* the drawer's material rather than on it. The lift stops at 0.116 and
+0.143 because the rung above is the sheet's own 0.163 — a ramp that climbs
+and then steps back down shades every curve inside out, which is worse than a
+dark rung.
+
 ### The mascot room
 
 The **smiling face in the footer** opens a room of the whole cast, four to a
-row, one shelf per cohort. Click a face to wear it; the current one carries an
+row, one shelf per cohort. A shelf with more than four **wraps onto a second
+line** — Marvel does, at seven — and the short line is
+padded with empty slots so its characters keep the columns they would have had
+in a full row rather than stretching across the drawer. Four to a row was once
+a rule that every shelf had to *hold* four, which worked while a cohort was a
+set drawn together and stopped working the moment a shelf started growing a
+character at a time as sheets arrive. Click a face to wear it; the current one carries an
 accent border and its name in the accent colour. A **No mascot** line under
 the shelves puts the plain tile back, so the room can say "none" rather than
 leaving the context menu as the only way to.
+
+#### Shelves a build does not show
+
+`MascotCohort.hidden` names shelves this build leaves out. It is a **constant
+in code**, not a setting: whether a shelf exists is a decision about what the
+build is, and a switch for it would be one more thing to find turned off and
+wonder about. Edit the line and rebuild.
+
+**October 2026 and December 2026 are off.** Twelve characters is a lot to walk
+past to reach the one you want, and the Halloween and Christmas four are the
+ones with a reason to come and go.
+
+Hiding reaches **all three places a character can be chosen** — the room's
+shelf, the section in the settings picker, and the walk that clicking the
+badge cycles through. That is the whole point of it being one list: hiding a
+shelf in the room while the picker still offered it, or while clicking still
+cycled into it, would leave characters reachable by some routes and not others
+and read as the app losing track of its own cast.
+
+Nothing is deleted. The art still ships, `Mascot.all` still lists them and the
+test suite still holds them to every rule it holds anyone to — so putting a
+shelf back is deleting a line rather than restoring anything. Two things
+follow from that:
+
+- **A character you were wearing on a shelf that gets hidden** falls back to
+  the first character the build does show, rather than to the plain tile: a
+  blank badge is what turning the mascot off looks like, and that is a thing
+  you do on purpose. The pref is left alone, so deleting the line gives you
+  your character back.
+- **Meet the cast** counts who is reachable, not who ships. Counting a hidden
+  character would make the trophy unwinnable for everybody, in a way the shelf
+  could never explain — the same reason it has never counted a fork's own.
 
 A room rather than a longer pop-up menu: sixteen names in a list is a list you
 read, sixteen faces in a grid is a set you recognise, and recognising them is
@@ -1261,6 +1554,25 @@ badge can never disagree:
 | A fetch in flight | eyes down, scanning |
 | One of your PRs is mergeable | green, with a spark |
 | Can't reach GitHub | dead-eyed, grey `?` |
+
+**The full-length figures do not wear the `Z`.** It is the one mark that
+describes the character rather than the queue — `!` and `?` are about what is
+waiting, and the traced shelf keeps both — and on those five it describes
+something the drawing contradicts. They are supplied art in a fixed pose, with
+their eyes drawn rather than boxed: Hulk is braced with his fists out and
+Cyclops is firing, so a `Z` hangs beside somebody visibly wide awake and reads
+as a label rather than as sleep. A bust shuts its eyes underneath it and the
+two agree, so busts keep it — including Pine, who has no eye boxes either but
+whose lights going out *is* a legible sleep cue for a `Z` to sit beside.
+
+They are not left with nothing to say when the queue is put down: the tell
+goes out, which is how these characters blink, and it is drawn on the figure
+rather than hanging in the gutter next to it. The gutter is still reserved
+either way, so nothing reflows when a mark comes and goes.
+
+The rule is keyed on the same thing that already means "a full-length figure
+rather than a bust", so a sheet traced next year gets it without anybody
+remembering to ask.
 
 **Done and deferred are not the same thing**, and for a while the character
 said they were. The count it reads is the *waking* one, so snoozing six put him

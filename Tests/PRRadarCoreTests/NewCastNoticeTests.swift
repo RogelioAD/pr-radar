@@ -6,7 +6,7 @@ final class NewCastNoticeTests: XCTestCase {
 
     func testItAnnouncesTheNewestBuiltInCohort() {
         XCTAssertEqual(NewCastNotice.cohort, .marvel)
-        XCTAssertEqual(NewCastNotice.visitors, [.spidey, .symbiote, .doom, .cyclops])
+        XCTAssertEqual(NewCastNotice.visitors, [.spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .ironman])
     }
 
     /// Never the custom shelf. A fork's own characters are not news to the

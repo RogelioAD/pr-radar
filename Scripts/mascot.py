@@ -381,6 +381,13 @@ def png(path, rows, ramp, scale=7, pad=3, bg=(0.11, 0.12, 0.14),
              # silver-shade and black, and without it his armour previews as
              # holes.
              't': (.157, .169, .196),
+             # `crimson` and `glass`, neither of which anything authored here
+             # reaches for, and both of which the traced shelf now does.
+             'r': (.882, .290, .310), 'v': (.110, .122, .141),
+             # The maroon pair, added to the palette for the Hulk's torn
+             # trousers — see `Slot.maroon` for why approximating them with
+             # what was already there did not work.
+             'q': (.471, .090, .165), 'j': (.345, .047, .078),
              # Azure is in the Swift alphabet as a motif hue and was never in
              # this table, because nothing drawn here had reached for it. The
              # traced Spider-Man suit does: it is the one mid-blue the palette

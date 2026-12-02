@@ -18,6 +18,18 @@ public struct BadgeSizing: Sendable {
         self.maximum = maximum
     }
 
+    /// The same floor with the ceiling lifted, for a character allowed past
+    /// it — which at the time of writing is the Hulk and nobody else.
+    ///
+    /// The floor deliberately does not move. It is set by the counter's 3x5
+    /// digits going illegible, which is a fact about the digits rather than
+    /// about who is standing next to them, and the same at either end would
+    /// have meant a Hulk who could also be dragged half the size of everybody
+    /// else — which is not the joke.
+    public func raised(by ceiling: Double) -> BadgeSizing {
+        BadgeSizing(minimum: minimum, maximum: maximum * CGFloat(max(1, ceiling)))
+    }
+
     public func clamp(_ tile: CGFloat) -> CGFloat {
         min(max(tile, minimum), maximum)
     }

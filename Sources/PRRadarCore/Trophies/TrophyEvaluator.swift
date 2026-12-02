@@ -137,10 +137,12 @@ public enum TrophyEvaluator {
 
         // MARK: The app itself
 
-        // Everything this build ships, and nothing a fork added. Counting a
-        // custom character would make the trophy unwinnable for anyone whose
-        // fork has one, in a way the shelf could never explain.
-        award(.meetTheCast, Mascot.all.filter { $0.cohort != .custom }
+        // Everything this build *offers*, and nothing a fork added. Counting
+        // a custom character would make the trophy unwinnable for anyone whose
+        // fork has one, in a way the shelf could never explain — and counting
+        // a character on a hidden shelf would do the same thing to everybody,
+        // since nothing in the app can reach one to wear it.
+        award(.meetTheCast, Mascot.shown.filter { $0.cohort != .custom }
             .allSatisfy { state.has(TrophyFact.mascotSeen($0.id)) })
         // Both guarded on a real bound. An unset snapshot has the size and
         // both limits at zero, and `0 >= 0` is true — so without the guard a

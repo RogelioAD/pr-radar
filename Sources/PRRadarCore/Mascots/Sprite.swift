@@ -33,6 +33,21 @@ public enum Slot: Character, CaseIterable, Sendable {
     case silverShade = "m"
     case bronze      = "z"
     case bronzeShade = "x"
+    /// A fourth pair, and the only one that is not a metal: the dark
+    /// red-purple of a pair of torn trousers.
+    ///
+    /// Added for the Hulk, and added rather than approximated because the
+    /// alternatives were both visibly wrong on a quarter of him. His maroons
+    /// run from 0.145 luminance down to 0.038, and everything else fixed in
+    /// this palette is either bright — `crimson` sits at 0.37, which previewed
+    /// as salmon — or neutral-dark, which took the trousers to charcoal and
+    /// left him green with grey shorts. A ramp can hold an arbitrary colour
+    /// and his is spoken for by the green.
+    ///
+    /// A pair rather than one tone, following the metals above: the sheet
+    /// draws a lit face and a shadow, and one maroon flattens the folds.
+    case maroon      = "q"
+    case maroonShade = "j"
     /// The motif hues. Deliberately few: a grid of fifty drawings each reaching
     /// for its own palette is a colour chart, not a set.
     case crimson = "r"

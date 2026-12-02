@@ -14,11 +14,13 @@ public enum NewCastNotice {
 
     /// The cohort a build announces: the last built-in one the cast declares.
     ///
-    /// Read off `MascotCohort.ordered` rather than written down, so the day a
+    /// Read off `MascotCohort.shown` rather than written down, so the day a
     /// cohort is appended this follows it. `custom` is never announced — a
-    /// fork's own characters are not news to the fork that wrote them.
+    /// fork's own characters are not news to the fork that wrote them, and a
+    /// hidden one is never announced either: a banner pointing at a shelf the
+    /// room does not draw is an advert for something that is not there.
     public static var cohort: MascotCohort? {
-        MascotCohort.ordered.last { $0 != .custom && !Mascot.cohort($0).isEmpty }
+        MascotCohort.shown.last { $0 != .custom && !Mascot.cohort($0).isEmpty }
     }
 
     /// Who the banner is showing.

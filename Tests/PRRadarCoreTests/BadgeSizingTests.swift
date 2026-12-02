@@ -14,6 +14,48 @@ final class BadgeSizingTests: XCTestCase {
         XCTAssertEqual(sizing.clamp(400), 128)
     }
 
+    // MARK: - The character's own ceiling
+
+    /// The Hulk is allowed twice as far up and no further down.
+    ///
+    /// Both halves matter. The ceiling is the joke; the floor staying put is
+    /// what stops him also being draggable to half the size of everybody
+    /// else, which is not the joke and would make him the one character who
+    /// is hardest to see.
+    func testARaisedCeilingLiftsOnlyTheTop() {
+        let hulk = sizing.raised(by: 2)
+        XCTAssertEqual(hulk.maximum, 256)
+        XCTAssertEqual(hulk.minimum, sizing.minimum)
+        XCTAssertEqual(hulk.clamp(200), 200, "the whole point is that 200 now fits")
+        XCTAssertEqual(hulk.clamp(400), 256)
+        XCTAssertEqual(hulk.clamp(10), 28)
+    }
+
+    /// A ceiling of 1 is the ordinary one, so the app can ask every character
+    /// the same question rather than branching on who is showing.
+    func testTheOrdinaryCeilingIsUnchangedByRaisingItByOne() {
+        XCTAssertEqual(sizing.raised(by: 1).maximum, sizing.maximum)
+        XCTAssertEqual(sizing.raised(by: 1).minimum, sizing.minimum)
+    }
+
+    /// Nobody shrinks the badge by claiming a ceiling below the shelf's. A
+    /// fork writing `tileCeiling: 0.5` gets the normal ceiling, not half of
+    /// one — the field raises a ceiling or does nothing.
+    func testACeilingBelowOneIsIgnored() {
+        XCTAssertEqual(sizing.raised(by: 0.5).maximum, sizing.maximum)
+        XCTAssertEqual(sizing.raised(by: 0).maximum, sizing.maximum)
+    }
+
+    /// Dragging is bounded by whatever ceiling is in force, not by the
+    /// shipping one — otherwise the corner grips and the slider would
+    /// disagree about how big the Hulk goes.
+    func testDraggingAHulkRunsToTheRaisedCeiling() {
+        XCTAssertEqual(
+            sizing.raised(by: 2).tileSize(from: 48, corner: .bottomRight,
+                                          delta: CGPoint(x: 900, y: -900)),
+            256)
+    }
+
     func testDraggingPastALimitStopsThere() {
         XCTAssertEqual(
             sizing.tileSize(from: 48, corner: .bottomRight, delta: CGPoint(x: 900, y: -900)),

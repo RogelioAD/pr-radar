@@ -128,7 +128,7 @@ extension SpriteLayout {
                                 accent: style.health,
                                 ramp: mascot.ramp(powered: style.powered)))
         }
-        let mark = style.mark(frame: frame)
+        let mark = mascot.wearing(style.mark(frame: frame))
         if mark != .none {
             layers.append(Layer(sprite: furniture(mark.sprite, unit: unit),
                                 origin: Point(character.width + unit, bob),
@@ -218,7 +218,7 @@ extension SpriteLayout {
                                 accent: style.health,
                                 ramp: mascot.ramp(powered: style.powered)))
         }
-        let mark = style.mark(frame: frame)
+        let mark = mascot.wearing(style.mark(frame: frame))
         if mark != .none {
             layers.append(Layer(sprite: furniture(mark.sprite, unit: unit),
                                 origin: Point(characterX + art.width + unit, bob),

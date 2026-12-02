@@ -100,6 +100,433 @@ DOOM_SNAP = [
     (74, 58, 28), (119, 87, 8), (131, 105, 47), (210, 179, 59), (248, 191, 48),
 ]
 
+# Thor, braced with Mjolnir out, on a near-black page.
+#
+# The worst sheet by compression and the best by what is under it. It is a
+# JPEG of 49,739 colours for a drawing made of about forty — twice Doom's
+# damage — but the drawing beneath is an **8x upscale of an 80 x 60 sprite**,
+# which is what makes it recoverable. The period was measured rather than
+# guessed: summing column-to-column change energy and folding it modulo N
+# peaks hardest at N = 8, and taking the median of each block's inner 4 x 4
+# brings 49,739 colours back to a clean 80 x 60 grid.
+#
+# `THOR_SNAP` is the palette recovered from that grid, clustered at a radius
+# of 26, keeping every cluster of fourteen blocks or more: 38 colours that
+# cover 4,524 of the sheet's 4,800 native pixels.
+#
+# **Snapped and voted rather than block-sampled**, which is the opposite of
+# what the 8x structure suggests. A point sample at each block's centre is
+# one pixel of a JPEG and may be any of a few thousand near misses; the cells
+# here each cover about fourteen source pixels, so the mode over a snapped
+# vote outranks the ringing — Doom's mechanism, on a sheet that happens to
+# have a block grid underneath it as well.
+THOR_SNAP = [
+    (3, 3, 3),                                      # the page
+    # The armour and tunic. Seventeen tones, which is the deepest ramp any
+    # sheet has brought to this shelf.
+    (18, 20, 27), (29, 31, 38), (36, 41, 54), (47, 52, 69), (58, 65, 83),
+    (74, 80, 106), (87, 94, 125), (99, 107, 147), (115, 124, 157),
+    (128, 139, 173), (143, 153, 186), (161, 167, 197), (180, 183, 211),
+    (193, 193, 220), (216, 216, 240), (224, 227, 244), (248, 247, 254),
+    # The cape.
+    (36, 1, 5), (72, 2, 8), (86, 3, 8), (121, 3, 6), (155, 2, 3),
+    (167, 4, 5), (187, 15, 18), (221, 23, 27), (245, 34, 37),
+    # The gold: helmet trim, the straps across his chest, the belt, the haft.
+    (62, 38, 19), (74, 43, 8), (82, 58, 31), (106, 70, 7), (126, 82, 7),
+    (148, 98, 9), (172, 119, 9), (188, 134, 10), (243, 176, 107),
+    # His face and the fist he is not holding the hammer with.
+    (197, 104, 83),
+    # The one neutral, which is interior line work rather than a colour.
+    (67, 61, 68),
+]
+
+
+# **The blues take the ramp**, and this is the least arguable version of that
+# call the shelf has had: seventeen tones against the cape's nine, over the
+# larger area, on the body of the character rather than on something hanging
+# off him. Three tones to a rung for the first five and five on the sixth,
+# which is where the armour's highlights and the hammer's face live.
+#
+# **The cape takes the reds the palette now owns.** Four levels for nine
+# tones, which is a real loss and the best available: `crimson` is the only
+# bright red there is, so his lit folds collapse onto one. The `maroon` pair
+# added for the Hulk does the work underneath it — without those two the cape
+# would have had `crimson` and black and nothing between.
+#
+# **The gold is the other half of the tell.** Mjolnir alone was the first
+# answer and it failed in the one state that matters: the cape is crimson,
+# `Health.bad` is red, and the hammer hangs directly over the cloth rather
+# than out in clear air the way Cyclops's beam does — so the tell went
+# invisible exactly when something was broken. The helmet trim, the straps
+# across his chest and the belt sit on blue armour and read in every state,
+# and they are inside the portrait crop as well, which gives the drawer a
+# mood the hammer could never have given it. The Hulk's belt-and-teeth fix,
+# for the same reason and with the same shape.
+#
+# The brightest warm tone is **not** part of it: at 188 luminance it is his
+# blond hair rather than metal, and it stays `cream`.
+THOR_SLOTS = {
+    (3, 3, 3):        '.',
+    # Three to a rung and two on the top one, which is a rebalance rather
+    # than the obvious split and was forced by the hammer.
+    #
+    # The first cut put five tones on `X` — everything from 180 up — and
+    # `chassisSpec` is supposed to be the rare one. On the armour that merely
+    # flattened the highlights. On Mjolnir it was fatal: the head is 339 `X`
+    # cells against 121 of everything brighter than mid, so promoting `X` to
+    # the accent painted five of the hammer's tones one flat colour and the
+    # tell came out as a hammer-shaped sticker. Evened out, its face splits
+    # across two rungs again and the shading the artist drew survives the
+    # trip.
+    (18, 20, 27):     'D', (29, 31, 38):   'D', (36, 41, 54):   'D',
+    (47, 52, 69):     'S', (58, 65, 83):   'S', (74, 80, 106):  'S',
+    (87, 94, 125):    'B', (99, 107, 147): 'B', (115, 124, 157): 'B',
+    (128, 139, 173):  'H', (143, 153, 186): 'H', (161, 167, 197): 'H',
+    (180, 183, 211):  'W', (193, 193, 220): 'W', (216, 216, 240): 'W',
+    (224, 227, 244):  'X', (248, 247, 254): 'X',
+    (36, 1, 5):       'k',
+    (72, 2, 8):       'j', (86, 3, 8):     'j',
+    (121, 3, 6):      'q', (155, 2, 3):    'q', (167, 4, 5):    'q',
+    (187, 15, 18):    'r', (221, 23, 27):  'r', (245, 34, 37):  'r',
+    # The metal gold is the **second half of the tell**, and the split from
+    # the browns beside it is by saturation rather than by hue. Both run the
+    # same 26-42 degrees; the costume's gold sits at 0.80 and above, while
+    # the haft's leather and the shadow under his jaw sit at 0.45 to 0.53.
+    # Sorted by hue alone the leather came with it and his forearm flashed.
+    (62, 38, 19):     'x', (82, 58, 31):   'x',
+    (74, 43, 8):      'M', (106, 70, 7):   'M',
+    (126, 82, 7):     'N', (148, 98, 9):   'N',
+    (172, 119, 9):    'a', (188, 134, 10): 'a',
+    # His hair, which stays blond. Saturated enough to pass the test above
+    # and held out by hand: a Thor whose hair changes colour with the build
+    # is somebody else, and it is the same call that keeps Spider-Man's
+    # lenses white and the symbiote's spider white.
+    (243, 176, 107):  'c',
+    (197, 104, 83):   'z',
+    (67, 61, 68):     't',
+}
+
+THOR_RAMP = [(0.108, 0.120, 0.156), (0.234, 0.258, 0.337),
+             (0.393, 0.425, 0.561), (0.565, 0.600, 0.727),
+             (0.770, 0.774, 0.877), (0.925, 0.929, 0.976)]
+
+# Mjolnir, promoted to the tell after the trace rather than by colour.
+#
+# It has to be positional, and that is the whole difficulty of this figure.
+# The hammer's face is drawn in the same blue-whites as his shoulder plates
+# and his greaves, so a colour table cannot tell the two apart — map the
+# bright blues to the accent and his armour lights up with it.
+#
+# The box is the hammer's corner of the frame, measured off the native grid
+# and converted: native columns 3-17 and rows 16-35, which at this figure's
+# scale is cells 8-41 by 42-86. Inside it, **only the chassis cells become
+# the tell**. The cape sweeps through the same box and is drawn in reds, so
+# asking for the blues takes the hammer and leaves the cloth behind it alone
+# — a box alone would have turned a corner of his cape into a mood light.
+#
+# The haft stays gold. It is drawn in the same browns as the belt and the
+# collar, and a tell that ran down the handle would have to stop arbitrarily
+# where his fist closes on it.
+MJOLNIR = (8, 41, 42, 86)
+
+# **Only the hammer's edge lights up.** Its faces stay steel.
+#
+# Three versions got this wrong before the reason was clear, and the reason
+# is structural rather than a number to tune. `accent` is *one* colour at
+# three strengths, and the head is 339 cells of a single rung — so painting
+# the whole thing in the tell replaces a six-rung drawing with one saturated
+# shape, however the strengths are assigned. It is a hammer-shaped sticker,
+# and no amount of moving `B` and `H` around changes that.
+#
+# Drawn in its own steel the block has everything the artist put there: a
+# pale top face, a mid side turning away, a darker underside, hard edges
+# between them. That is the drawing worth keeping, so it is kept — and the
+# mood is carried by a rim around it instead, two cells deep so it survives
+# a badge that is not large.
+#
+# The rim takes its strength from the rung underneath, which is what stops
+# the outline being as flat as the fill was: the lit top edge comes out at
+# full tint and the underside at the dimmest, so the ring reads as light
+# running round a solid object rather than as a halo stuck on one.
+_TELL_BY_RUNG = {'X': 'a', 'W': 'a', 'H': 'N', 'B': 'M', 'S': 'M', 'D': 'M'}
+_CHASSIS = 'DSBHWX'
+
+
+def mjolnir(rows):
+    """Light the rim of the hammer's head, leaving its faces as drawn."""
+    x0, x1, y0, y1 = MJOLNIR
+    out = [list(r) for r in rows]
+    box = {(x, y)
+           for y in range(y0, min(y1 + 1, len(out)))
+           for x in range(x0, min(x1 + 1, len(out[y])))
+           if out[y][x] in _CHASSIS}
+
+    # The largest run of steel in the box, which is the head.
+    #
+    # Not every cell in it: his forearm crosses the same corner of the frame
+    # and is drawn in the same blues, and rimming that as well would have
+    # put a second outline round his wrist.
+    seen, head = set(), set()
+    for start in box:
+        if start in seen:
+            continue
+        stack, run = [start], set()
+        seen.add(start)
+        while stack:
+            cx, cy = stack.pop()
+            run.add((cx, cy))
+            for q in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if q in box and q not in seen:
+                    seen.add(q)
+                    stack.append(q)
+        if len(run) > len(head):
+            head = run
+
+    edge = {p for p in head
+            if any((p[0] + dx, p[1] + dy) not in head
+                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    rim = set(edge)
+    for x, y in edge:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q in head:
+                rim.add(q)
+
+    for x, y in rim:
+        out[y][x] = _TELL_BY_RUNG.get(out[y][x], out[y][x])
+
+    if not 90 <= len(rim) <= 420:
+        raise ValueError(
+            f"Mjolnir's rim came out {len(rim)} cells of a {len(head)}-cell "
+            f"head. The box has drifted off the hammer, or the figure has "
+            f"been rescaled without moving it.")
+    return [''.join(r) for r in out]
+
+
+# The arc reactor, promoted to the tell after the trace rather than by colour.
+#
+# Positional for the same reason Mjolnir is, and more narrowly. The reactor's
+# core is pure white and its ring is a pale blue, and the sheet draws two
+# loose pixels of exactly those two colours on his cheek beside the left eye
+# slit — a glint on the mask, not a lamp. Mapped by colour they would have
+# lit up with the mood, which puts a second reactor on his face.
+#
+# So the table files all four pale tones under `silver` and this box promotes
+# the ones inside it: the white core and the inner fill to the full accent,
+# the cyan ring to the middle strength. The cheek keeps its glint in silver,
+# which is what a glint is.
+#
+# Measured off the sheet and converted at this figure's 1:1 scale: source
+# columns 79-84 on rows 48-52, which is cells 87-92 by 22-26.
+REACTOR = (87, 92, 22, 26)
+
+
+def reactor(rows):
+    """Light the arc reactor, and only the arc reactor."""
+    x0, x1, y0, y1 = REACTOR
+    out = [list(r) for r in rows]
+    lit = 0
+    for y in range(y0, min(y1 + 1, len(out))):
+        for x in range(x0, min(x1 + 1, len(out[y]))):
+            if out[y][x] == 'e':
+                out[y][x] = 'a'
+                lit += 1
+            elif out[y][x] == 'm':
+                out[y][x] = 'N'
+                lit += 1
+    if not 14 <= lit <= 34:
+        raise ValueError(
+            f"The reactor came out {lit} cells. The box has drifted off his "
+            f"chest, or the figure has been rescaled without moving it.")
+    return [''.join(r) for r in out]
+
+
+# The thrusters, which are the one thing on this shelf that is **drawn here
+# rather than traced**.
+#
+# The sheet has him braced on both feet with nothing under them, and the
+# flames are what Rogelio asked for as the tell. Everything else in this file
+# is somebody else's drawing resampled; this is 60-odd cells of new art, and
+# it is kept to a shape simple enough that it cannot argue with the figure
+# above it: a jet per boot, straight down, narrowing.
+#
+# **The jets are found rather than placed.** A pair of hard-coded columns
+# would be wrong the first time the figure is renudged, so the boots are
+# recovered from the trace — the connected runs of lit cells in the bottom
+# fourteen rows of the body, of which there are exactly two, because he is
+# standing with his feet apart. Each jet starts on the row under its own
+# boot's lowest cell and is the width of that boot's sole.
+#
+# **Both jets are the same length**, which is the one place this ignores the
+# frame. His stance is uneven — the near boot lands nine rows below the far
+# one — so equal plumes end on different rows, and that is correct: two
+# engines at the same throttle under feet at different heights. Running both
+# to the bottom edge instead would have made the far one half as long again
+# as the near one, which reads as a figure falling over rather than hovering.
+JET = 30
+
+# The flicker, which is a fixed table rather than anything random.
+#
+# A smooth taper traces out as a triangle with two clean edges, and a flame
+# has neither. These are the per-row nudges to the half-width, never more
+# than a cell — and the two edges read it at different offsets, which is the
+# part that matters. Taken from the same index both sides, the nudges are
+# symmetric and the plume comes out notched like a drill bit instead of
+# wavering.
+_FLICKER = [0, 0, 1, 0, -1, 0, 0, 1, 0, 0, -1, 0, 1, 0, 0,
+            -1, 0, 0, 1, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0]
+_SKEW = 7
+
+# How far a plume spreads past its own nozzle, as a multiple of the nozzle's
+# half-width.
+#
+# It has to spread, and this is the one number that was tuned by looking.
+# His boots trace to soles of five and four cells, and a jet held to that
+# width for thirty rows is a skewer — the first version read as two tent
+# pegs holding him up. A flame leaves a nozzle and opens out before it burns
+# away, so the plume widens through its first third and comes to a point
+# after it: `(1 - t ** _BURN)` is the burn-away and `t ** 0.5` the opening,
+# and multiplying them is the teardrop everybody draws when they draw a
+# flame.
+#
+# `_BURN` is the burn-away's exponent and was tuned alongside it. The first
+# pair had the plume collapsing from halfway down, which left eight rows of
+# one-cell tail hanging off each boot — a drip rather than a flame. Pushing
+# it past 3 holds the width most of the way and then lets the tip go in four
+# rows, which is what a jet actually looks like.
+_SPREAD = 3.0
+_BURN = 3.2
+
+# Where the accent's three strengths fall, as a heat that heads away from
+# the nozzle in both directions at once.
+#
+# Down the plume and out from its spine, rather than down it alone. A flame
+# banded straight across is a stack of coloured bars; banded this way it has
+# a bright core running through it with the edges falling away either side,
+# which is what makes thirty rows of a single hue read as fire rather than as
+# a painted cone.
+#
+# `_CORE` is how fast the heat falls off across the plume and it is the
+# number that decides whether the jet has an inside. At 0.45 the whole width
+# sat within one rung of itself and the flame came back as a silhouette with
+# a shape and nothing in it. At 0.85 the spine, the body and the rim land on
+# three different rungs at the same height, which is the drawing.
+_CORE = 0.85
+
+# The white-hot tongue at the nozzle, and the one part of the flame that is
+# **not** the tell.
+#
+# Fire is white where it is hottest and takes its colour on the way out, so
+# the couple of dozen cells right under each boot are `cream` rather than the
+# accent. They stay white in every state, which is the same call that keeps
+# Thor's hair blond and Spider-Man's lenses white: a thing that is white
+# because of what it is does not change colour because a build broke.
+#
+# It costs nothing to read. The tongue is about four rows of a thirty-row
+# plume, so the mood still has the other twenty-six and both jets entire —
+# and having one fixed bright thing in the flame is what gives the tinted
+# part something to be darker *than*.
+#
+# Both falls are clamped at zero before they are multiplied. Unclamped, two
+# negatives make a positive and the tongue reappeared as a white crescent
+# around the bottom rim of each plume — a flame with a cold edge lit up.
+_TONGUE = 0.40
+_TONGUE_FALL = 0.34
+_TONGUE_WAIST = 1.5
+
+_HOT, _WARM = 0.58, 0.30
+
+# The per-row nudge to the heat, which is the flicker's other half.
+#
+# `_FLICKER` wobbles the silhouette and this wobbles what is inside it, so
+# the core narrows and swells down the plume instead of tapering by rule.
+# Without it the inside of the jet is three perfectly nested teardrops, which
+# is tidier than fire ever is.
+_WOBBLE = [0.00, 0.04, -0.03, 0.02, 0.06, -0.02, 0.00, 0.05, -0.04, 0.01,
+           0.03, -0.05, 0.02, 0.00, 0.04, -0.03, 0.01, 0.05, -0.02, 0.00,
+           0.03, -0.04, 0.02, 0.06, -0.01, 0.00, 0.04, -0.03, 0.02, 0.01]
+
+# Where the plume stops being solid and goes to sparks.
+#
+# The last four rows drop every third cell on the diagonal, so the jet
+# frays instead of ending on a drawn edge. A taper that stays solid to its
+# last row reads as a shape that was cut out; fire comes apart at the end.
+_TIP = 0.86
+
+# The bottom of the body, in rows, where the two boots are looked for.
+#
+# Fourteen rather than the whole figure: his legs meet at the hip, so a
+# search over the lot comes back with one shape instead of two.
+_BOOT_ROWS = 14
+
+
+def _boots(rows, floor):
+    """The two boots, as connected runs of lit cells above `floor`."""
+    low = floor - _BOOT_ROWS + 1
+    cells = {(x, y)
+             for y in range(low, floor + 1)
+             for x in range(len(rows[y]))
+             if rows[y][x] != '.'}
+    seen, runs = set(), []
+    for start in cells:
+        if start in seen:
+            continue
+        stack, run = [start], set()
+        seen.add(start)
+        while stack:
+            cx, cy = stack.pop()
+            run.add((cx, cy))
+            for q in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if q in cells and q not in seen:
+                    seen.add(q)
+                    stack.append(q)
+        runs.append(run)
+    runs.sort(key=len, reverse=True)
+    if len(runs) < 2:
+        raise ValueError(
+            f"Only {len(runs)} shape in the bottom {_BOOT_ROWS} rows. His "
+            f"feet have stopped being drawn apart, which is what the jets "
+            f"are placed from.")
+    return runs[:2]
+
+
+def thrusters(rows):
+    """Draw a jet under each boot."""
+    out = [list(r) for r in rows]
+    floor = max(y for y in range(len(rows)) if set(rows[y]) != {'.'})
+    lit = 0
+    for boot in _boots(rows, floor):
+        sole_y = max(y for _, y in boot)
+        sole = [x for x, y in boot if y == sole_y]
+        nozzle = (max(sole) - min(sole) + 1) / 2
+        mid = (max(sole) + min(sole)) / 2
+        for i in range(JET):
+            y = sole_y + 1 + i
+            if y >= CELLS_H:
+                break
+            t = i / (JET - 1)
+            reach = (nozzle + nozzle * _SPREAD * t ** 0.5) * (1 - t ** _BURN)
+            left = int(round(mid - reach)) - _FLICKER[i]
+            right = int(round(mid + reach)) + _FLICKER[(i + _SKEW) % JET]
+            for x in range(left, right + 1):
+                if not (0 <= x < len(out[y])) or out[y][x] != '.':
+                    continue
+                if t > _TIP and (x + y) % 3 == 0:
+                    continue
+                spine = min(1.0, abs(x - mid) / max(reach, 1.0))
+                heat = (1 - 0.82 * t) * (1 - _CORE * spine) + _WOBBLE[i]
+                tongue = (max(0.0, 1 - t / _TONGUE_FALL)
+                          * max(0.0, 1 - spine * _TONGUE_WAIST))
+                out[y][x] = ('c' if tongue > _TONGUE
+                             else 'a' if heat > _HOT
+                             else 'N' if heat > _WARM else 'M')
+                lit += 1
+    if not 440 <= lit <= 820:
+        raise ValueError(
+            f"The jets came out {lit} cells. The boots have moved, or the "
+            f"figure has been rescaled without retuning `JET`.")
+    return [''.join(r) for r in out]
+
+
 FIGURES = {
     'fire': dict(centre=159, top=60),
     'suit': dict(centre=506, top=36),
@@ -201,17 +628,91 @@ FIGURES = {
                     bounds=(350, 415), vbounds=(445, 506),
                     centre=383, top=445, source_top=445, baseline=507,
                     span=127, head_row=8),
+    # The Hulk, braced with his arms out, on a magenta page.
+    #
+    # The cleanest sheet this file has had. Sixteen colours, no
+    # anti-aliasing, and a page that is a single RGB -- (234, 28, 207) at
+    # alpha 0, used nowhere in the drawing -- so `page` names it outright
+    # rather than leaning on the alpha test. That matters here more than it
+    # did anywhere else: the default `is_bg` also calls anything above 238 in
+    # all three channels background, and his teeth and his belt buckle are
+    # drawn in pure white. Left to the threshold they would have traced in as
+    # holes in his face.
+    #
+    # **Centred on the figure, not on the head**, which is the one place this
+    # file goes against its own rule. The rule is there to stop a character
+    # jumping sideways when it changes form -- the Torch's two cells had to
+    # agree with each other -- and a single-form figure has nothing to agree
+    # with. Anchoring on his skull would have cost him his left fist: his head
+    # centres on column 107 while the figure centres on 93.5, because the arm
+    # on that side is thrown further out.
+    #
+    # 127 rows, the shelf's number, and he is the first on it who is **wider
+    # than he is tall**: 152 x 136 is an aspect of 1.12 against the cell's
+    # 0.67, so those 127 rows come out 142 columns across. Cyclops's 144-wide
+    # frame takes him exactly, which is why there is no new frame width here.
+    'hulk': dict(sheet='hulk.png', palette='hulk', width=144,
+                 page={(234, 28, 207)}, block=1,
+                 centre=94, top=30, source_top=30, baseline=166,
+                 span=127, head_row=8),
+    # Thor, braced with the hammer out, on a near-black page.
+    #
+    # **Nothing is cropped**, which is what the 176-wide frame is for and the
+    # one rule this figure was fitted to. He measures 80 x 59 native -- an
+    # aspect of 1.36 against the cell's 0.67, twice as wide for his height as
+    # the frame wants and wider than the Hulk, who held the previous record
+    # at 1.12. At the shelf's 127 rows that is 173 columns, so 144 would have
+    # taken 29 of them off: the cape and the hammer are on one side and his
+    # fist is on the other, and there is no 29 columns on this drawing that
+    # are not one of those three.
+    #
+    # A frame is cheap and a limb is not. Doom carried 192 columns for the
+    # same reason before his revamp, and the badge scales a character by its
+    # *height*, so a wider frame costs him nothing where he is most often
+    # seen. The drawer's portrait is where the width is paid for: it crops to
+    # the head and loses the hammer, which is this character's tell -- and
+    # that is the trade, taken deliberately.
+    #
+    # Centred on the figure rather than the head, the Hulk's reason: he is
+    # one form, so there is nothing for an anchor to keep in agreement, and
+    # the composition is the thing worth centring.
+    # Iron Man, braced with both fists down, on a transparent page.
+    #
+    # **Traced 1:1**, which no other figure here manages and which is the
+    # whole reason the numbers look the way they do. He measures 97 x 113,
+    # and a scale of exactly 1.0 means one drawn pixel becomes one cell: no
+    # vote, no average, no snap, nothing dropped. Rogelio asked for this one
+    # close to exact and 1:1 is as exact as it gets.
+    #
+    # It costs a frame. At 1:1 he is 97 columns and the standard box is 96 —
+    # one short — so he goes in the 144 Cyclops and the Hulk already use
+    # rather than being scaled by 0.99 to save a column and resampled off
+    # his own pixel grid to do it.
+    #
+    # **`head_row` is 1, not the shelf's 8.** That is the thruster budget.
+    # His body wants 113 of the 144 rows and the jets want the rest, so the
+    # seven spare rows above his helmet are spent below his boots instead —
+    # Spider-Man's reasoning, who starts at row 0 so the sense above his head
+    # is not clipped flat. 113 rows of body leaves 30 for the flames.
+    #
+    # He is 113 rows against the shelf's 127, so he is the small one on it.
+    # That was taken knowingly: a hovering figure with full jets is the pose,
+    # and the alternative was nine rows of flame under a full-size figure.
+    #
+    # Centred on 64 rather than on his own 63.5, because `origin_x` has to
+    # land on a whole pixel for 1:1 to mean anything. Half a cell of lean is
+    # not something anybody sees; a figure sampled off the half-pixel is.
+    'ironman': dict(sheet='iron-man.png', palette='ironman', width=144,
+                    page=frozenset(), block=1,
+                    centre=64, top=27, source_top=27, baseline=140,
+                    span=113, head_row=1),
+    'thor': dict(sheet='thor.png', palette='thor', width=176,
+                 page={(3, 3, 3)}, snap=THOR_SNAP,
+                 centre=320, top=0, source_top=0, baseline=472,
+                 span=127, head_row=8),
 }
 
-# `bounds` is the figure's own columns, and it is not an optimisation.
-#
-# The window this grid samples is 221 source pixels wide — 96 cells at the
-# scale a figure on a shared sheet works out to, which is wider than the
-# figure. Cyclops's neighbours in his row sit twelve and fifteen pixels from
-# him and arrived down both sides of him as floating scraps of somebody else.
-# A sheet with one figure on it never had to say where that figure stopped;
-# a sheet that is a grid of them does.
-#
+
 def is_bg(p, page=None):
     """Whether a pixel is the sheet's background.
 
@@ -220,11 +721,20 @@ def is_bg(p, page=None):
     A set rather than one colour, because a page is rarely only itself: Doom's
     green screen comes with a halo where it meets the figure, and listing that
     halo as page is what stops it tracing in as a rim of chassis round him.
+
+    Transparency is background whatever `page` says, which is the Iron Man
+    sheet's whole answer: his field is alpha 0 and his drawn black is
+    (0, 0, 0) at full alpha, so a page named by colour cannot tell the two
+    apart. Hoisting the alpha test above the name costs the earlier sheets
+    nothing — Doom's, Cyclops's, Spider-Man's and Thor's pages are opaque,
+    and the Hulk's magenta is already drawn at alpha 0.
     """
+    if p[3] < 24:
+        return True
     if page is not None:
         return tuple(p[:3]) in page
-    r, g, b, a = p
-    return a < 24 or (r > 238 and g > 238 and b > 238)
+    r, g, b, _ = p
+    return r > 238 and g > 238 and b > 238
 
 
 def family(r, g, b):
@@ -556,6 +1066,18 @@ def trace(kind):
         return by_table(grid, SPIDEY_BLACK_SLOTS, SPIDEY_BLACK_RAMP,
                         'SPIDEY_BLACK_SLOTS')
 
+    if spec.get('palette') == 'hulk':
+        return by_table(grid, HULK_SLOTS, HULK_RAMP, 'HULK_SLOTS')
+
+    if spec.get('palette') == 'ironman':
+        rows, ramp = by_table(grid, IRONMAN_SLOTS, IRONMAN_RAMP,
+                              'IRONMAN_SLOTS')
+        return thrusters(reactor(rows)), ramp
+
+    if spec.get('palette') == 'thor':
+        rows, ramp = by_table(grid, THOR_SLOTS, THOR_RAMP, 'THOR_SLOTS')
+        return mjolnir(rows), ramp
+
     hue = ('orange', 'yellow') if kind == 'fire' else ('blue',)
     ramp = ramp_from(grid, hue)
     ramp_lums = [0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] for c in ramp[:5]]
@@ -741,6 +1263,129 @@ SPIDEY_BLACK_RAMP = [(0.059, 0.000, 0.102), (0.094, 0.000, 0.200),
                      (0.290, 0.298, 0.357), (0.514, 0.525, 0.635)]
 
 
+
+HULK_SLOTS = {
+    # The body. Five greens, drawn as a ramp, used as one — the sixth is a
+    # single stray pixel that folds into the deepest.
+    (0, 72, 0):       'D',
+    (0, 80, 0):       'D',
+    (0, 112, 0):      'S',
+    (0, 144, 0):      'B',
+    (0, 176, 0):      'H',
+    (0, 208, 0):      'W',
+    # The torn trousers. See the note above on what this costs.
+    (112, 0, 32):     'q',
+    (80, 0, 0):       'j',
+    (64, 0, 0):       'V',
+    (32, 0, 0):       'k',
+    (0, 0, 0):        'k',
+    # The tell: the belt, the teeth and his eye.
+    (255, 255, 255):  'a',
+    (240, 240, 240):  'a',
+    (176, 176, 176):  'N',
+    (112, 112, 112):  'M',
+}
+
+# His five, with a sixth carried on past the brightest green he is drawn in —
+# `Expression` reaches for the top of a ramp when a character flares, and
+# repeating the fifth would flare him into a flat patch.
+#
+# The drawn five step by exactly 32/255 in green and nothing else, so the
+# sixth continues that step. Its red and blue come up with it rather than
+# staying at zero: a specular rung is a surface catching the light, and at
+# full saturation it reads as more green rather than as brighter green.
+HULK_RAMP = [(0.000, 0.314, 0.000), (0.000, 0.439, 0.000),
+             (0.000, 0.565, 0.000), (0.000, 0.690, 0.000),
+             (0.000, 0.816, 0.000), (0.188, 0.941, 0.188)]
+
+
+# **The red takes the ramp**, which on this sheet is not a judgement call: it
+# is 3,497 of his 4,396 drawn pixels, it carries six separable tones, and it
+# is the armour itself rather than trim on top of it. The gold mask, the
+# silver waist and the reactor divide what is left.
+#
+# **Forty-seven reds for six rungs**, and forty-one of them are a single
+# pixel each. The sheet has been through a lossy re-save somewhere: under the
+# seven tones somebody chose there is a haze of near-misses — (121, 21, 19)
+# with 665 pixels, and then (122, 21, 19), (123, 20, 18), (124, 20, 18) with
+# one to nine each, all within a hundredth of a luminance of it.
+#
+# Listed rather than snapped, which is the opposite of what Doom's sheet and
+# Thor's needed. Snapping is for art being scaled *down*, where a cell covers
+# a couple of dozen source pixels and the damage is outvoted. Here the scale
+# is 1:1 and a cell is one pixel, so there is no vote to hold — every stray
+# would simply win its own cell. Naming all forty-seven costs four lines of
+# table and keeps the exact-table guarantee the rest of this file runs on: a
+# sheet that changes raises a `KeyError` rather than quietly looking slightly
+# wrong.
+#
+# **The gold loses a plane and the silver keeps all of its own.** The mask is
+# drawn in four tones and the palette has three warm slots that stay in order
+# — `gold`, `goldShade`, `bronzeShade` — so its two darker olives merge. The
+# fourth tone is the shadow under his jaw and it merges upward, into brown
+# rather than into grey: `ink` would have matched the luminance almost
+# exactly and taken half his face to neutral, which is a Thor's-hair problem.
+# A gold mask whose shadow is not gold is somebody else's helmet.
+IRONMAN_SLOTS = {
+    # The armour, deepest first.
+    (23, 5, 4):       'D', (40, 1, 1):     'D', (44, 9, 7):     'D',
+    (45, 9, 7):       'D',
+    (72, 5, 5):       'S', (95, 0, 0):     'S',
+    (128, 0, 0):      'B', (118, 9, 9):    'B',
+    (121, 21, 19):    'H', (122, 21, 19):  'H', (123, 20, 18):  'H',
+    (124, 20, 18):    'H', (125, 20, 18):  'H', (126, 19, 17):  'H',
+    (127, 20, 18):    'H', (128, 18, 16):  'H', (128, 20, 18):  'H',
+    (129, 19, 17):    'H', (130, 17, 15):  'H', (130, 17, 16):  'H',
+    (131, 17, 15):    'H', (133, 18, 17):  'H', (136, 18, 16):  'H',
+    (138, 14, 12):    'H', (138, 17, 16):  'H', (139, 13, 12):  'H',
+    (140, 17, 15):    'H', (142, 12, 11):  'H', (142, 16, 15):  'H',
+    (145, 11, 10):    'H', (147, 10, 9):   'H', (158, 13, 12):  'H',
+    (169, 10, 9):     'H', (171, 10, 9):   'H',
+    (154, 28, 24):    'W', (155, 28, 24):  'W', (156, 28, 24):  'W',
+    (157, 28, 24):    'W', (160, 28, 24):  'W', (161, 28, 24):  'W',
+    (165, 27, 24):    'W', (171, 27, 24):  'W', (182, 27, 24):  'W',
+    (190, 26, 24):    'W', (191, 26, 24):  'W', (201, 26, 23):  'W',
+    # Twenty-one pixels, which is what `chassisSpec` is supposed to be: the
+    # lit edge of a shoulder, a knuckle and the top of one boot.
+    (250, 83, 83):    'X',
+    # The mask.
+    (224, 224, 111):  'o',
+    (164, 134, 28):   'n',
+    (159, 111, 0):    'x', (128, 128, 0):  'x', (89, 89, 0):    'x',
+    # The waist plate and the plate on his thigh. Four greys onto four
+    # slots in order, the only merge being pure black with the near-black
+    # under it.
+    (150, 148, 150):  'e',
+    (128, 128, 128):  'm',
+    (91, 91, 91):     't',
+    (49, 49, 49):     'k', (0, 0, 0):      'k',
+    # One pixel of navy on his hip, which is a stray rather than a colour —
+    # there is nothing else blue on this drawing. Filed with the linework.
+    (0, 37, 97):      'k',
+    # The reactor, filed as silver here and promoted by `reactor()`. See the
+    # note on `REACTOR` for why it cannot be done by colour.
+    (255, 255, 255):  'e', (255, 255, 254): 'e', (190, 222, 231): 'e',
+    (69, 169, 193):   'm',
+}
+
+# **The bottom two rungs are lifted and the rest is the sheet's.** The same
+# bargain Thor's ramp makes, forced by the same thing: his drawn ramp is
+# bottom-heavy — four of its six tones sit under a fifth of full brightness —
+# and the deepest two land at 0.075 and 0.098, which is at or under the
+# drawer's own material. Drawn as sampled, 1,740 cells of him, every shadowed
+# plane of the armour, sat *in* the drawer rather than on it.
+#
+# Lifted to 0.116 and 0.143, which is as far as the lift can go: the rung
+# above is the sheet's own (118, 9, 9) at 0.163, and overshooting it puts the
+# ramp out of order — which is worse than a dark rung, because a ramp that
+# climbs and then steps back down shades every curve on him inside out. The
+# hue is untouched and the four rungs above are exactly the tones the artist
+# chose: (118, 9, 9), (121, 21, 19), (154, 28, 24) and the rare (250, 83, 83).
+IRONMAN_RAMP = [(0.282, 0.047, 0.039), (0.353, 0.055, 0.047),
+                (0.463, 0.035, 0.035), (0.475, 0.082, 0.075),
+                (0.604, 0.110, 0.094), (0.980, 0.325, 0.325)]
+
+
 def by_table(grid, slots, ramp, who):
     """Map each sampled cell straight onto its slot."""
     rows = []
@@ -824,7 +1469,7 @@ if __name__ == '__main__':
     from mascot import png, swift
     import mascot
     for kind in ('fire', 'suit', 'sue', 'spidey', 'symbiote', 'doom',
-                 'cyclops'):
+                 'cyclops', 'hulk', 'thor', 'ironman'):
         # Per figure, not once: `mascot` works in module-level W/H and Doom's
         # frame is wider than everybody's.
         mascot.format(FIGURES[kind].get('width', CELLS_W), CELLS_H)

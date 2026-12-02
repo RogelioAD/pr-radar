@@ -1748,9 +1748,25 @@ final class AppState: ObservableObject {
     // MARK: - Mascot
 
     /// nil means the user turned the mascot off.
-    @Published var mascot: MascotID? = Prefs.mascot {
+    ///
+    /// Read through `reachable`, so a choice saved while a shelf was showing
+    /// does not leave an unreachable character on the badge after that shelf
+    /// is hidden — see `MascotCohort.hidden`. It falls back to the first
+    /// character this build offers rather than to nothing, because the badge
+    /// going blank looks like the mascot being switched off, which is a thing
+    /// the user does on purpose and would not have done.
+    ///
+    /// The pref itself is left alone. Putting the shelf back is deleting a
+    /// line in `MascotCohort.hidden`, and the character that was chosen comes
+    /// back with it.
+    @Published var mascot: MascotID? = MascotID.reachable(Prefs.mascot) {
         didSet {
             Prefs.mascot = mascot
+            // The badge coming back under the new character's ceiling is
+            // `PanelController.observeMascot`, not here. Writing the number
+            // from this `didSet` would leave the panel framed at the old size
+            // until something else asked for a layout — which is the same
+            // reason `setBadgeSize` exists rather than a binding.
             if let mascot { trophyState.record(TrophyFact.mascotSeen(mascot)) }
             // Choosing one of the new characters *is* reading the
             // announcement. Leaving the banner up over a drawer already

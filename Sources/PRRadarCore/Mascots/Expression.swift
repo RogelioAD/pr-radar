@@ -110,6 +110,22 @@ extension Mascot {
     /// flare when one would widen, and go dark off the character's own ramp
     /// for the state that draws everybody else's eyes as crosses.
     private func unlit(_ grid: inout Sprite, lamps: [Point], pattern: EyePattern) {
+        // A tell that is a drawing moves along the rungs instead of being
+        // painted one of them. See `Mascot.shadedTell` — and note that
+        // `dead` is deliberately not on this path: lights off is lights off,
+        // and a flame shifted two steps is still a flame.
+        if shadedTell, pattern != .dead {
+            let steps: Int
+            switch pattern {
+            case .open:   return
+            case .wide:   steps = -1
+            case .glance: steps = 1
+            case .shut:   steps = 2
+            case .dead:   return
+            }
+            for point in lamps { shiftTell(&grid, point, by: steps) }
+            return
+        }
         let tone: Slot?
         switch pattern {
         case .open:   tone = nil
@@ -122,6 +138,23 @@ extension Mascot {
         }
         guard let tone else { return }
         for point in lamps { grid.plot(point.x, point.y, tone) }
+    }
+
+    /// The three accent strengths, brightest first. One list so the passes
+    /// that step along them cannot disagree about the order.
+    static let tellRungs: [Slot] = [.accent, .accentMid, .accentDim]
+
+    /// Move one tell cell along those rungs, keeping what the art drew there.
+    ///
+    /// Clamped rather than wrapped, which is the whole point: wrapped, a dim
+    /// rim cell lands on the brightest rung and a bright spine cell on the
+    /// dimmest, and the drawing turns inside out. Clamped, the order the
+    /// artwork established survives every pass that touches it.
+    func shiftTell(_ grid: inout Sprite, _ point: Point, by steps: Int) {
+        guard let drawn = grid[point.x, point.y],
+              let rung = Mascot.tellRungs.firstIndex(of: drawn) else { return }
+        grid.plot(point.x, point.y,
+                  Mascot.tellRungs[min(2, max(0, rung + steps))])
     }
 
     private func drawEye(_ grid: inout Sprite, at box: Point, size: Int? = nil,
@@ -335,7 +368,7 @@ extension Mascot {
             repaintAccent(&grid, x: 30..<42, y: 27..<30,
                           with: f % 6 < 3 ? .accent : .accentDim)
 
-        case .spidey, .symbiote, .doom, .cyclops:
+        case .spidey, .symbiote, .doom, .cyclops, .hulk, .thor:
             // The tell, pinging outward from wherever it radiates. A wave
             // rather than a flat pulse: what is nearest the source brightens
             // first and the far edge last, which is the direction the thing is
@@ -343,10 +376,19 @@ extension Mascot {
             // are traced art and do not move otherwise, so if this stopped,
             // they would be posters.
             //
-            // Cyclops gets it for free and most literally of the four. His
+            // Hulk is the one where it travels in two places at once: his
+            // origin is the belt, so the wave crosses the band and reaches
+            // his teeth a beat later, up and across the chest. That is a
+            // consequence of the tell being in two places rather than
+            // anything arranged, and it reads as him winding up.
+            //
+            // Cyclops gets it for free and most literally of them. His
             // origin is the visor and his tell is a beam leaving it in a
             // straight line, so the wave this draws is the blast travelling —
-            // which is what the other three are borrowing the look of.
+            // which is what the rest are borrowing the look of.
+            //
+            // Iron Man is not here. He has two tells doing two different
+            // things and gets his own idle below.
             let origin = Mascot.tellOrigin(id)
             for point in grid.litPoints where isTell(grid[point.x, point.y]) {
                 let dx = Double(point.x - origin.x), dy = Double(point.y - origin.y)
@@ -355,6 +397,65 @@ extension Mascot {
                 grid.plot(point.x, point.y,
                           [Slot.accent, .accentMid, .accentDim][phase])
             }
+
+        case .ironman:
+            // **Two tells with two jobs, so two idles.** He is the only one
+            // who needs the split, and the jets are why.
+            //
+            // The reactor is a lamp, and it pulses like the rest of the
+            // shelf's: the outward wave, which on a 29-cell patch is simply a
+            // pulse. The jets are fire, and fire does not pulse in rings.
+            //
+            // Painted by distance they came out *flat*. That pass assigns a
+            // tone from the step count alone, so it overwrites whatever the
+            // cell was drawn in — and 620 of these cells were drawn with a
+            // white-hot spine, a body and a dim rim, which is the whole of
+            // what makes thirty rows of one hue read as fire rather than as a
+            // shape. Every bit of it went on the floor, and on a tell this
+            // large the result is a cut-out.
+            //
+            // So the flames **keep the rung they were drawn in** and a band
+            // travels down them instead, lifting one step either way. Down
+            // rather than out, because that is the direction a jet goes.
+            // Clamped rather than wrapped: wrapped, a rim cell lands on the
+            // brightest rung and a spine cell on the dimmest, and the flame
+            // turns inside out three times a second — it came back looking
+            // like crumpled foliage. Clamped, the spine can dim but never go
+            // dark and the rim can warm but never beat the spine, so the
+            // shading survives every frame of the flicker.
+            let origin = Mascot.tellOrigin(id)
+            let rungs = Mascot.tellRungs
+            for point in grid.litPoints {
+                guard let drawn = grid[point.x, point.y],
+                      rungs.contains(drawn) else { continue }
+                // The reactor is the only tell above the portrait crop; the
+                // jets are the only thing below it. Split there rather than
+                // on a row written down twice.
+                guard point.y >= headRows else {
+                    let dx = Double(point.x - origin.x), dy = Double(point.y - origin.y)
+                    let step = Int((dx * dx + dy * dy).squareRoot() / 4)
+                    let phase = (((step - f / 2) % 3) + 3) % 3
+                    grid.plot(point.x, point.y, rungs[phase])
+                    continue
+                }
+                // Three rows to a band, moving one band every other frame —
+                // the cadence the rest of the shelf's wave travels at.
+                //
+                // **Offset per column before the band is worked out**, which
+                // is the difference between fire and a barcode. Taken off the
+                // row alone the band is a ruler-straight stripe the full
+                // width of the plume, and two of them crossing a jet reads as
+                // a segmented tube. Shifting each column by up to two rows
+                // first breaks the stripe into chevrons that run down the
+                // flame, which is what a lick is. The table is twelve long
+                // against a band of three so it does not line up with itself,
+                // and it is read off the absolute column so the two jets are
+                // never in step.
+                let ripple = Mascot.lick[point.x % Mascot.lick.count]
+                let band = (((((point.y + ripple) / 3) - f / 2) % 3) + 3) % 3
+                shiftTell(&grid, point, by: [0, 1, -1][band])
+            }
+
         case .nimbus:
             repaintAccent(&grid, x: 0..<grid.width, y: 23..<28,
                           with: f % 10 < 5 ? .accent : .accentDim)
@@ -536,6 +637,16 @@ extension Mascot {
         for point in grid.litPoints where isTell(grid[point.x, point.y]) {
             let dx = Double(point.x - origin.x), dy = Double(point.y - origin.y)
             let gap = abs((dx * dx + dy * dy).squareRoot() - front)
+            // A drawn tell takes the band as a lift rather than as a colour,
+            // so the front still crosses it without erasing it. Iron Man is
+            // the one this is for: his jets are the far end of a 90-row
+            // throw, so for most of the cycle they sat in the band's outer
+            // skirt and came out one flat `accentDim` shape. See
+            // `Mascot.shadedTell`.
+            guard !shadedTell else {
+                shiftTell(&grid, point, by: gap < 5 ? -1 : (gap < 10 ? 0 : 1))
+                continue
+            }
             grid.plot(point.x, point.y,
                       gap < 5 ? .accent : (gap < 10 ? .accentMid : .accentDim))
         }

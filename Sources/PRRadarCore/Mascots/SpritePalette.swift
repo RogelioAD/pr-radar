@@ -50,6 +50,12 @@ public enum SpritePalette {
         case .silverShade: return dark ? RGB(0.561, 0.592, 0.651) : RGB(0.502, 0.533, 0.584)
         case .bronze:      return dark ? RGB(0.843, 0.561, 0.341) : RGB(0.780, 0.490, 0.278)
         case .bronzeShade: return dark ? RGB(0.604, 0.373, 0.204) : RGB(0.549, 0.318, 0.161)
+        // Light takes the tones as drawn; Dark lifts them, for the same
+        // reason the metals above are lifted. These are the darkest coloured
+        // slots in the palette, and against the drawer's material a maroon
+        // left at its drawn value stops being a colour at all.
+        case .maroon:      return dark ? RGB(0.471, 0.090, 0.165) : RGB(0.439, 0.000, 0.125)
+        case .maroonShade: return dark ? RGB(0.345, 0.047, 0.078) : RGB(0.314, 0.000, 0.000)
 
         // The motif hues. Each is the same colour the app already uses for the
         // idea it stands for where one exists — crimson and leaf sit beside
@@ -133,7 +139,7 @@ extension Health {
 /// counters — a count baked into an `.icns` would be a lie the moment it was
 /// written.
 public enum IconArt {
-    public static var mascot: Mascot { .named(MascotID.allCases[0]) }
+    public static var mascot: Mascot { Mascot.shown.first ?? .blip }
 
     public static var layout: SpriteLayout {
         .perch(mascot: mascot, style: Mood.idle.style, frame: 0, blink: false)

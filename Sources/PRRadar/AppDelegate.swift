@@ -673,8 +673,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // snapped scale could not land on either end — so a trophy asking for
         // the largest badge would have waited for ever. Nothing snaps now and
         // both ends are reachable exactly.
-        snapshot.badgeMinimum = Layout.badgeSizing.minimum
-        snapshot.badgeMaximum = Layout.badgeSizing.maximum
+        // Per character since the Hulk arrived: his ceiling is twice
+        // everybody's, so "dragged it as large as it goes" is a different
+        // number depending on who is standing there. Taking the flat one
+        // would have handed out the trophy at half his size.
+        snapshot.badgeMinimum = Layout.badgeSizing(for: state.mascot).minimum
+        snapshot.badgeMaximum = Layout.badgeSizing(for: state.mascot).maximum
         snapshot.mascotCyclesThisSession = state.mascotCycles
         snapshot.now = Date()
         // From the same pref the update check watches, so a fork rewards
@@ -1193,8 +1197,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         row.addSubview(readout)
 
         let slider = NSSlider(value: Double(state.badgeTileSize),
-                              minValue: Double(Layout.badgeSizing.minimum),
-                              maxValue: Double(Layout.badgeSizing.maximum),
+                              minValue: Double(Layout.badgeSizing(for: state.mascot).minimum),
+                              maxValue: Double(Layout.badgeSizing(for: state.mascot).maximum),
                               target: self,
                               action: #selector(menuBadgeSizeChanged(_:)))
         slider.isContinuous = true
