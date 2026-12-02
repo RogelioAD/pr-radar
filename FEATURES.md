@@ -130,8 +130,23 @@ The plain tile uses its **square body** rather than the count badges overhanging
 its corners, so the grips hold still when a count appears or goes away — and
 those badges sit centred on the very corners the grips already cover.
 
-**Reset badge size** appears in the right-click menu once you are off the
-default, because a badge dragged down to its floor on a busy desktop is fiddly
+**Widget size** sits in the badge's own right-click menu, as a live slider:
+drag it and the widget resizes under the pointer with the menu still open.
+
+That is a deliberate exception to the rule the rest of that menu follows. The
+mascot picker, **Start at login** and **Reset badge size** all used to live
+there and were moved into the settings room, because two places to change one
+setting is two places to keep agreeing with each other. Size is the one that
+earns a second home, and because of *what it acts on* rather than how handy it
+is: every other setting is a fact about the app and reads the same wherever
+you change it, while this one is a fact about the thing you are right-clicking.
+Sending somebody to a room that covers the badge in order to resize the badge
+is the one case where the second home is not a duplicate. The slider is dimmed
+with the widget hidden, since there would be nothing on screen to size.
+
+Dragging a corner grip is still the direct way and stays the discoverable one.
+**Reset badge size** lives in the settings room, next to the same slider from
+the other end — a badge dragged down to its floor on a busy desktop is fiddly
 to grab again.
 
 ---

@@ -31,6 +31,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The system-wide shortcut that opens the drawer. Held for the life of
     /// the app: released, it unregisters itself.
     private var hotKey: HotKey?
+    /// The points readout inside the context menu's size row, kept so the
+    /// number can follow the slider while the menu is open. Weak: the menu
+    /// owns the view and is rebuilt on every right-click.
+    private weak var badgeSizeReadout: NSTextField?
 
     /// Discovered once per launch and reused for every poll.
     /// Viewer login and teams per account id. One entry per identity, because
@@ -1136,11 +1140,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "Open review requests on GitHub",
                      action: #selector(menuOpenGitHub), keyEquivalent: "").target = self
 
-        // The mascot picker, "Start at login" and "Reset badge size" were all
-        // here until the drawer grew a settings room. One entry that opens it
-        // rather than a copy of each control: two places to change one setting
-        // is two places to keep agreeing with each other, and the menu was
-        // never a good home for a text field.
+        // The size slider, which is the one control that earns a second home.
+        //
+        // The rule the rest of this menu follows still holds: the mascot
+        // picker, "Start at login" and "Reset badge size" were all here until
+        // the drawer grew a settings room, and they went because two places to
+        // change one setting is two places to keep agreeing with each other.
+        // Size is the exception because of *what it acts on*. Every other
+        // setting is a fact about the app and reads the same wherever it is
+        // changed; this one is a fact about the thing being right-clicked, and
+        // the result of a drag is only visible while looking at the badge.
+        // Sending someone to a room that covers the badge in order to resize
+        // the badge is the one case where a second home is not a duplicate.
+        //
+        // A live NSSlider rather than the step items a menu usually gets.
+        // `isContinuous`, so the widget resizes under the pointer with the
+        // menu still open, which is the whole point: a size is landed on by
+        // eye, not picked off a list.
+        menu.addItem(.separator())
+        menu.addItem(badgeSizeItem())
+
         menu.addItem(withTitle: "Settings…",
                      action: #selector(menuOpenSettings), keyEquivalent: ",").target = self
 
@@ -1148,6 +1167,62 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "Quit PR Radar",
                      action: #selector(menuQuit), keyEquivalent: "q").target = self
         return menu
+    }
+
+    /// The size row: a caption, a slider and the current value in points.
+    ///
+    /// Laid out by hand rather than left to a stack view's defaults, because a
+    /// view-based menu item that does not line up with the titles above and
+    /// below it reads as something that fell into the menu. 14 points of
+    /// leading inset is where AppKit puts a title next to its checkmark column.
+    private func badgeSizeItem() -> NSMenuItem {
+        let item = NSMenuItem()
+        let row = NSView(frame: NSRect(x: 0, y: 0, width: 232, height: 40))
+
+        let caption = NSTextField(labelWithString: "Widget size")
+        caption.font = .menuFont(ofSize: 0)
+        caption.frame = NSRect(x: 14, y: 21, width: 120, height: 16)
+        row.addSubview(caption)
+
+        let readout = NSTextField(labelWithString: "")
+        readout.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize,
+                                                  weight: .regular)
+        readout.textColor = .secondaryLabelColor
+        readout.alignment = .right
+        readout.frame = NSRect(x: 170, y: 22, width: 48, height: 14)
+        row.addSubview(readout)
+
+        let slider = NSSlider(value: Double(state.badgeTileSize),
+                              minValue: Double(Layout.badgeSizing.minimum),
+                              maxValue: Double(Layout.badgeSizing.maximum),
+                              target: self,
+                              action: #selector(menuBadgeSizeChanged(_:)))
+        slider.isContinuous = true
+        slider.controlSize = .small
+        slider.frame = NSRect(x: 14, y: 2, width: 204, height: 18)
+        // Dimmed with the widget hidden: there is nothing on screen to size,
+        // and a slider that moves a number nobody can see is a broken control
+        // rather than a disabled one.
+        slider.isEnabled = state.widgetVisible
+        caption.textColor = state.widgetVisible ? .labelColor : .disabledControlTextColor
+        row.addSubview(slider)
+
+        badgeSizeReadout = readout
+        updateBadgeSizeReadout()
+        item.view = row
+        return item
+    }
+
+    private func updateBadgeSizeReadout() {
+        badgeSizeReadout?.stringValue = "\(Int(state.badgeTileSize.rounded())) pt"
+    }
+
+    @objc private func menuBadgeSizeChanged(_ sender: NSSlider) {
+        panel.setBadgeSize(CGFloat(sender.doubleValue))
+        // Read back from the state rather than from the slider: `setBadgeSize`
+        // clamps, and on a screen whose bounds bite first the readout would
+        // otherwise count past the size the badge actually took.
+        updateBadgeSizeReadout()
     }
 
     // Both reveal rather than merely open: chosen from the menu bar there may
