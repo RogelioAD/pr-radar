@@ -43,6 +43,10 @@ struct HeaderControlsKey: PreferenceKey {
 
 struct DrawerView: View {
     @Environment(\.openURL) private var openURL
+    /// Read here rather than inside `MascotView`, which already honours it
+    /// for its own timeline: the banner's row moves as a whole, and a row
+    /// that slides is motion whether or not the faces in it are animating.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Named so control frames are measured against the drawer's top-left,
     /// which is the frame of reference the zone rules already use.
     static let coordinateSpace = "drawer"
@@ -171,29 +175,76 @@ struct DrawerView: View {
     /// Fixed to `Layout.castNoticeHeight`, which is the same number
     /// `chromeHeight` reserves. Letting it size itself is how the panel ends
     /// up framed for a strip of one height around a strip of another.
+    /// The banner's faces, walking along the cast.
+    ///
+    /// A shelf can be longer than the strip now — Marvel is eight, and eight
+    /// traced portraits are 388 points of a 440-point drawer before the
+    /// caption has asked for anything. So the row shows as many as fit and
+    /// slides to the next one, slowly, wrapping. See `CastCarousel`.
+    ///
+    /// The slide is computed from the clock rather than animated, which is
+    /// what keeps it honest: a `TimelineView` redraw and an implicit
+    /// animation disagree about where a face is during the frames where both
+    /// are running, and the drift is only visible after a few minutes.
+    ///
+    /// Bottom-aligned: they crop to different numbers of rows, and centring
+    /// them leaves the row hanging at several heights.
+    @ViewBuilder
+    private func castRow(_ cast: [Mascot],
+                         scale: CGFloat, slot: CGFloat, slots: Int) -> some View {
+        // Reduce Motion gets the first few and no movement. A carousel that
+        // jumps instead of sliding is worse for the thing the setting is for,
+        // not better — and the caption already says where the rest are.
+        if reduceMotion || !CastCarousel.scrolls(count: cast.count, slots: slots) {
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(cast.prefix(slots), id: \.id) { mascot in
+                    face(mascot, scale: scale, slot: slot)
+                }
+            }
+        } else {
+            // Twenty a second, which is more than this file gives anything
+            // else and is affordable here for two reasons: the faces are
+            // `.still`, so nothing is re-rendering art between steps, and
+            // the strip is a one-off that only exists while the drawer is
+            // open. At twelve the slide moved in visible seven-point jumps
+            // once it was shortened.
+            TimelineView(.periodic(from: .now, by: 1 / 20)) { timeline in
+                let now = timeline.date.timeIntervalSinceReferenceDate
+                let (step, slid) = CastCarousel.position(at: now)
+                let shown = CastCarousel.faces(count: cast.count,
+                                               slots: slots, step: step)
+                HStack(alignment: .bottom, spacing: 0) {
+                    ForEach(shown, id: \.self) { index in
+                        face(cast[index], scale: scale, slot: slot)
+                    }
+                }
+                .offset(x: -CGFloat(slid) * slot)
+            }
+        }
+    }
+
+    /// One face in its slot, leading-aligned so the empty mark gutter hangs
+    /// off the right rather than being split either side of it.
+    private func face(_ mascot: Mascot, scale: CGFloat, slot: CGFloat) -> some View {
+        MascotView(mascot: mascot,
+                   style: Mood.idle.style,
+                   scale: scale,
+                   crop: mascot.headRows,
+                   tempo: .still)
+            .frame(width: slot, alignment: .leading)
+    }
+
     private var castNotice: some View {
         let visitors = state.castNoticeVisitors
         let cast = visitors.map(Mascot.named)
         let scale = Layout.noticeMascotScale(for: cast, backingScale: state.backingScale)
+        let slot = Layout.noticeFaceSlot(for: cast, backingScale: state.backingScale)
+        let slots = CastCarousel.slots(width: Layout.noticeFaceRunway, slot: slot)
         return HStack(spacing: 8) {
-            // Negative, and by exactly the mark gutter a perch reserves —
-            // `Mood.idle` draws no mark, so those columns are empty space
-            // between every pair of faces. Left in, four of them push the
-            // caption off the end of the strip.
-            // Bottom-aligned: they crop to different numbers of rows, and
-            // centring them leaves four characters hanging at four heights.
-            HStack(alignment: .bottom,
-                   spacing: -Layout.noticeMascotGutter(
-                    for: cast, backingScale: state.backingScale)) {
-                ForEach(cast, id: \.id) { mascot in
-                    MascotView(mascot: mascot,
-                               style: Mood.idle.style,
-                               scale: scale,
-                               crop: mascot.headRows,
-                               tempo: .still)
-                }
-            }
-            .accessibilityHidden(true)
+            castRow(cast, scale: scale, slot: slot, slots: slots)
+                .frame(width: slot * CGFloat(slots), alignment: .leading)
+                .clipped()
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(NewCastNotice.headline)
@@ -232,9 +283,7 @@ struct DrawerView: View {
         .frame(maxWidth: .infinity)
         .background(Color.accentColor.opacity(0.08))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(NewCastNotice.headline): "
-                            + "\(NewCastNotice.names(visitors)). "
-                            + "Pick one in the mascot room.")
+        .accessibilityLabel(NewCastNotice.announcement(visitors))
     }
 
     /// True when the content area is showing its own, larger mascot.

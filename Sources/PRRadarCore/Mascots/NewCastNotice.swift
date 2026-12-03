@@ -47,10 +47,29 @@ public enum NewCastNotice {
     /// What dismissing it records.
     public static var acknowledgement: String? { cohort?.rawValue }
 
-    /// The heading. The cohort's own title, which is what the room calls it,
-    /// so the banner and the shelf it points at agree.
+    /// The heading. The cohort's own line if it has one, otherwise its title
+    /// — which is what the room calls it, so by default the banner and the
+    /// shelf it points at agree.
+    ///
+    /// A shelf that supplies a `callToArms` is deliberately breaking that
+    /// agreement: the banner is a one-off announcement and the shelf heading
+    /// is a label somebody reads every time they open the room, and a joke
+    /// wears out at very different rates in those two places.
     public static var headline: String {
-        cohort?.title ?? "New mascots"
+        cohort?.callToArms ?? cohort?.title ?? "New mascots"
+    }
+
+    /// The whole strip, read out.
+    ///
+    /// Built here rather than in the view because the heading is no longer
+    /// guaranteed to be a noun phrase. "Marvel" wants a colon after it and
+    /// "To me, my PRs!" very much does not — a label that says
+    /// "To me, my PRs!: Spidey, Symbiote and six others" is not something
+    /// anybody should have to hear.
+    public static func announcement(_ ids: [MascotID]) -> String {
+        let lead = headline.last.map { ".!?:".contains($0) } == true
+            ? headline : headline + ":"
+        return "\(lead) \(names(ids)). Pick one in the mascot room."
     }
 
     /// "Boo, Flit, Gourd and Rattle" — an Oxford-less list, because it is a

@@ -138,6 +138,8 @@ struct MascotView: View {
     var tempo: Tempo = .lively
     var halo = false
     var shadow = false
+    /// Drawn facing the other way. The character only — see `Sprite.flipped`.
+    var flipped = false
 
     struct Counters {
         let reviews: Int
@@ -205,10 +207,11 @@ struct MascotView: View {
                 return .widget(mascot: mascot, style: style, frame: frame, blink: blinking,
                                reviews: counters.reviews,
                                reviewHealth: counters.reviewHealth,
-                               readyToMerge: counters.readyToMerge)
+                               readyToMerge: counters.readyToMerge,
+                               flipped: flipped)
             }
             return .perch(mascot: mascot, style: style, frame: frame,
-                          blink: blinking, crop: crop)
+                          blink: blinking, crop: crop, flipped: flipped)
         }()
         return SpriteCanvas(layout: layout, scale: scale, halo: halo, shadow: shadow)
     }

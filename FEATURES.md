@@ -12,7 +12,32 @@ drawer when clicked. Setup lives in [README.md](README.md).
 
 With a mascot chosen — which is the default — the badge **is** the character:
 a 48×48 pixel-art sprite with a counter chip beneath it for each count that
-isn't zero. See [Mascots](#mascots) below. Turn the mascot off and you get the
+isn't zero. **The number is the coloured thing, not the plate behind it** — a
+dark chip with the count in `Health.tint`. It was the other way round, accent
+fill with the digits punched out in white, which at the badge's scale is a
+solid lozenge of saturated colour sitting beside a character who is already
+carrying the mood. The plate is `glass` rather than `outline` so it is a shade
+off its own ring and reads as a chip with an edge; the badge has no halo, only
+a drop shadow, so that edge is the whole of what separates it from a
+wallpaper.
+
+**The character can face the other way.** "Face the other way" on the badge's
+own right-click menu mirrors him on the vertical axis, which is a preference
+about where you park the badge rather than a better default — a figure on the
+right-hand edge of the screen is drawn looking off it. It lives on that menu
+for the same reason the size slider does: it is a fact about the thing being
+right-clicked, and the result is only visible while looking at the badge.
+
+Only the character turns. The mood mark is a glyph and the counter chips are
+numbers, and a flipped `12` is not a number. Nothing is re-shaded on the way
+either — a traced figure is lit from wherever its artist lit it, and swapping
+the highlights to the other side would be repainting somebody's drawing rather
+than turning it round. The one exception is Mr Fantastic, who has a numeral
+*printed on him*: his chest four is turned back after the rest of him turns,
+because a mirrored four reads as a bug rather than as a costume seen from the
+other side.
+
+See [Mascots](#mascots) below. Turn the mascot off and you get the
 original badge, described here, unchanged.
 
 A rounded-square tile carrying a pull-request glyph, with **two Dock-style
@@ -1024,7 +1049,7 @@ dimmest rung of any accent.
 | **Dasher** | a reindeer. You know which part of him takes the colour |
 | **Nick** | Santa; the bobble on his hat and his nose carry the mood, and his sweep crosses him twice |
 
-**Marvel** — seven, and undated. The shelves before it are seasonal and there
+**Marvel** — eight, and undated. The shelves before it are seasonal and there
 will be another December; this one is a publisher. It was called Spider-Verse
 for exactly as long as it held only Spider-Man; Doom is a Fantastic Four
 villain, and a shelf titled for one character's corner that holds somebody
@@ -1148,7 +1173,8 @@ badge, which draws the whole sprite, is where a mood is read.
 | **Cyclops** | the optic blast is the tell. The only one where what he is famous for and what the app needed were already the same object |
 | **Hulk** | the belt and his bared teeth are the tell. The only one allowed to outgrow the badge |
 | **Thor** | Mjolnir and the gold are the tell. The widest figure on the shelf, and the only one whose frame had to grow for it |
-| **Iron Man** | the thrusters under his boots and the arc reactor are the tell. The only figure traced 1:1, the only one carrying art this app drew, and the only one whose tell is shaded rather than lit |
+| **Iron Man** | the thrusters under his boots and the arc reactor are the tell. The only figure traced 1:1, and the only one carrying art this app drew |
+| **Mr Fantastic** | the four on his chest is the tell. The only one whose whole tell is inside the portrait crop, and the only one with a face you can see |
 
 **Cyclops** came off the *X-Men: Mutant Apocalypse* rip (credited on the sheet
 to Cabanaman), and he is the easy one — every other character on this shelf
@@ -1416,11 +1442,84 @@ land at 0.075 and 0.098 luminance, and drawn as sampled a seventh of him sat
 and then steps back down shades every curve inside out, which is worse than a
 dark rung.
 
+**Mr Fantastic** came off a sheet that draws him and the Thing side by side,
+so his trace cuts at column 235 — his raised fist is the last of him and the
+Thing's starts eight pixels later. Nothing else is in his columns, so there is
+no vertical bound to write.
+
+The sheet is damaged like Doom's and recovered like Doom's, and the first
+guess about it was wrong in a way worth recording. Folding column-to-column
+change energy peaks at 8, which says an 8× upscale and Thor's block-median
+treatment. It is not one: run lengths along a row come in ones to fives, and
+searching all 64 block phases moves the within-block variance by 6%. There is
+no grid under this — only a drawing at its own resolution with the
+compression sitting on top, and the peak at 8 is the artist's stroke width.
+So the palette is recovered by clustering a 3×3-median copy of him, which
+takes the ringing off before anything is counted: 54 entries covering 97% of
+his pixels.
+
+Two things in that palette are worth naming. **The gloves, boots and belt are
+separated from the suit by saturation rather than luminance** — the split
+Thor's gold needed. They run the same blue-violet hues at 0.17 to 0.35
+saturation while the suit's darkest shadow is still above 0.6, and sorted by
+brightness alone his boots came back as more suit. They land on `glass` and
+`ink` so they keep reading as a different material rather than as more
+shadow; the knuckle highlights were on `silverShade` for a version and had to
+come down, because at 0.53 luminance against a drawn 0.30 his gloves read as
+chrome. And **his skin gets three slots for eleven tones**, which is simply
+what the palette has — the first cut put the top three on `cream` and washed
+his face out at 0.93 against a drawn 0.79.
+
+**His four is the easiest tell this shelf has had and the hardest to light.**
+Easy, because it is one object in the middle of his chest: 111 cells on rows
+36 to 46, well inside the 60-row portrait crop, with nothing out at a fist or
+under a boot to trade away. Thor loses Mjolnir to that crop and Iron Man had
+to light his reactor to survive it; Reed just wears his.
+
+Hard, and the reason is arithmetic. At the shelf's 127 rows the emblem lands
+on about twelve cells square, and at that size it is a third white and two
+thirds the black that rings it and draws the four — because a stroke does not
+thin when the figure does. Two ways of lighting the traced cells were tried
+and both lose the numeral. Tint the white and leave the black, and it is a
+dark blob with a couple of coloured arcs on it. Tint the whole emblem and put
+the ring and the numeral a rung down, and at badge size two rungs of one hue
+are a coloured circle with a smudge in it. There is no third, because the
+ring and the four are the *same cells*: the numeral's top joins the ring, so
+no flood fill parts them either.
+
+So the badge is **drawn rather than traced** — the one place on this figure
+where the sheet is overruled, and the second piece of art this app has put on
+the Marvel shelf after Iron Man's thrusters. The disc is the accent with a
+rim a rung under it, and `FOUR` — the glyph this file has kept for this logo
+since the first Fantastic Four pass — is stamped through it in `outline`.
+Black on tint at every size, and it stays black in every state, because
+`outline` is not a tell and no pass repaints it.
+
+That leaves him setting `shadedTell` for a smaller reason than Iron Man's:
+his `tellOrigin` is the middle of his own emblem, so fill and rim are the
+same distance from the front and the assigning passes paint them one tone —
+a flat counter rather than a badge with an edge.
+
+One other thing the sheet gave him that he does not keep: four single light
+cells on a boot and a knee, which are the compression inventing a reflection.
+His temples and his badge are the only white he wears and both are above row
+47, so anything light below row 50 is cleared and takes the commonest slot
+around it. By position rather than by isolation, which was the first rule and
+the wrong one — five of the temple cells are single too, because the streak
+is drawn a cell wide where it meets his hair.
+
+He is also the first traced figure with **a face you can see** — everybody
+else on the shelf is masked, visored or drawn in profile. He still gets no
+eye boxes. The app's pair would be painted over the ones the artist drew, on
+a head twenty-two cells tall, and the shelf's answer is already there: with
+no boxes the blink puts the tell out instead, and his badge going dark is a
+better-read blink than two cells of pupil.
+
 ### The mascot room
 
 The **smiling face in the footer** opens a room of the whole cast, four to a
 row, one shelf per cohort. A shelf with more than four **wraps onto a second
-line** — Marvel does, at seven — and the short line is
+line** — Marvel does, at eight — and the short line is
 padded with empty slots so its characters keep the columns they would have had
 in a full row rather than stretching across the drawer. Four to a row was once
 a rule that every shelf had to *hold* four, which worked while a cohort was a
@@ -1520,9 +1619,52 @@ room:
 ```
 
 It draws the characters rather than listing their names, because four faces
-are the announcement and four names are a sentence to read. Its heading is the
-shelf's own title, so the banner and the room it points at cannot disagree
-about what the group is called.
+are the announcement and four names are a sentence to read. Its heading is
+the shelf's own title by default, so the banner and the room it points at
+cannot disagree about what the group is called.
+
+**A shelf may supply its own line instead**, and one does. Marvel's banner
+says *"To me, my PRs!"* — Cyclops's, who is already on the shelf. The room
+still calls the shelf Marvel, and that split is the point: the banner is seen
+once, while the shelf heading is read every time somebody opens the room, and
+a joke wears out at very different rates in those two places. It is an opt-in
+rather than a second name every shelf now has to keep in step with its first.
+
+The one consequence is in the spoken label, which is built in `NewCastNotice`
+rather than in the view because the heading is no longer guaranteed to be a
+noun phrase. "Marvel" wants a colon after it and "To me, my PRs!" very much
+does not.
+
+**A shelf longer than the strip walks past instead.** The banner was drawn
+around a cohort of four at 48 cells, which is 192 points of a 440-point
+drawer. The traced shelf broke both halves of that — it grows a character at
+a time rather than arriving as a set, and a traced figure crops to its
+`headBox`, which is 96 to 109 columns against the drawn cast's 48. Marvel at
+eight measures **388 points of row on a Retina display and 776 on a 1× one**,
+before the heading, the caption and the dismiss button have asked for
+anything.
+
+So the row shows as many as fit — four on Retina, two at 1×, never more than
+four — and slides along the cast one face at a time, wrapping, so everybody
+is seen on their own banner. Two seconds parked, six tenths of a second
+moving: it sits above the list somebody opened the drawer to read, so it has
+to be the thing you notice second, but a lap of eight has to finish inside
+the time somebody actually keeps the drawer open. At the first pair of
+numbers a lap took forty seconds, which meant opening the drawer, reading the
+heading and closing it again showed the same four faces every time.
+
+The arithmetic is in `CastCarousel` rather than in the view, because a
+carousel that is wrong is wrong in ways a screenshot does not show — a step
+that does not match the slot width drifts by a pixel a cycle and is a mess
+four minutes later. Every face gets the same pitch rather than its own width
+for the same reason, taken from the widest so nobody is clipped. The slide is
+computed from the clock rather than animated, because a `TimelineView` redraw
+and an implicit animation disagree about where a face is during the frames
+where both are running.
+
+**Reduce Motion gets the first few and no movement.** A carousel that jumps
+instead of sliding is worse for the thing that setting is for, not better,
+and the caption already says where the rest are.
 
 It goes away and stays away. Dismissing it records the *cohort* rather than a
 "seen" flag, so the next group of characters is news again instead of

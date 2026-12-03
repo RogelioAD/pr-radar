@@ -47,10 +47,10 @@ struct BadgeView: View {
                           style: state.spriteStyle,
                           scale: scale,
                           counters: MascotView.Counters(
-                            reviews: state.count,
+                            reviews: state.badgeCounts.reviews,
                             reviewHealth: state.hasProblem || state.isPartial
                                 ? .neutral : state.worstStaleness.health,
-                            readyToMerge: state.myPRsReadyToMerge),
+                            readyToMerge: state.badgeCounts.merge),
                           tempo: tempo,
                           // No halo. It was there to carry the badge over a
                           // desktop the app is not allowed to sample — white
@@ -62,7 +62,8 @@ struct BadgeView: View {
                           // a spider sense. The drop shadow still separates him
                           // from the desktop.
                           halo: false,
-                          shadow: true)
+                          shadow: true,
+                          flipped: state.mascotFlipped)
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .onHover { hovering in
                 // Cheap: a bounded reaction, not a clock. Recorded as a fact

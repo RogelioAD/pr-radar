@@ -368,7 +368,7 @@ extension Mascot {
             repaintAccent(&grid, x: 30..<42, y: 27..<30,
                           with: f % 6 < 3 ? .accent : .accentDim)
 
-        case .spidey, .symbiote, .doom, .cyclops, .hulk, .thor:
+        case .spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .reed:
             // The tell, pinging outward from wherever it radiates. A wave
             // rather than a flat pulse: what is nearest the source brightens
             // first and the far edge last, which is the direction the thing is
@@ -394,6 +394,16 @@ extension Mascot {
                 let dx = Double(point.x - origin.x), dy = Double(point.y - origin.y)
                 let step = Int((dx * dx + dy * dy).squareRoot() / 4)
                 let phase = (((step - f / 2) % 3) + 3) % 3
+                // A drawn tell takes the phase as a lift, the way it does in
+                // the blink and the sweep. Mr Fantastic is the one it matters
+                // for here: his origin is the middle of his own badge, so
+                // every cell of it shares a step and the assigning version
+                // painted all 111 of them one tone — a plain coloured circle
+                // with the four gone out of it. See `Mascot.shadedTell`.
+                guard !shadedTell else {
+                    shiftTell(&grid, point, by: [0, 1, -1][phase])
+                    continue
+                }
                 grid.plot(point.x, point.y,
                           [Slot.accent, .accentMid, .accentDim][phase])
             }

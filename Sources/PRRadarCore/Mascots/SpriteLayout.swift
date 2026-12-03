@@ -97,7 +97,8 @@ extension SpriteLayout {
                              style: SpriteStyle,
                              frame: Int,
                              blink: Bool,
-                             crop: Int? = nil) -> SpriteLayout {
+                             crop: Int? = nil,
+                             flipped: Bool = false) -> SpriteLayout {
         let unit = unit(for: mascot)
         let art = mascot.art(powered: style.powered)
         let rows = min(crop ?? art.height, art.height)
@@ -107,11 +108,15 @@ extension SpriteLayout {
         // keeps two shoulders' worth of empty air either side of the head,
         // and that air is then scaled to fit a 26-point slot.
         let columns = rows < art.height ? mascot.headBox : nil
-        let character = cropped(mascot.frame(eyes: blink ? .shut : style.eyes,
-                                             frame: frame,
-                                             sweeping: style.sweeps,
-                                             breath: style.breath,
-                                             powered: style.powered),
+        // Flipped before the crop, so a character who says where his head
+        // is keeps pointing at it: `headBox` is measured on the drawing, and
+        // cropping first would take the columns the head *used* to be in.
+        let drawn = mascot.frame(eyes: blink ? .shut : style.eyes,
+                                 frame: frame,
+                                 sweeping: style.sweeps,
+                                 breath: style.breath,
+                                 powered: style.powered)
+        let character = cropped(flipped ? drawn.flipped(keeping: mascot.upright) : drawn,
                                 rows: rows, columns: columns)
 
         var layers = [Layer(sprite: character, origin: Point(0, bob),
@@ -123,7 +128,7 @@ extension SpriteLayout {
         // want the lower half of him.
         if rows >= art.height,
            let spill = mascot.flameOverflow(frame: frame, breath: style.breath) {
-            layers.append(Layer(sprite: spill,
+            layers.append(Layer(sprite: flipped ? spill.flipped() : spill,
                                 origin: Point(0, bob + art.height),
                                 accent: style.health,
                                 ramp: mascot.ramp(powered: style.powered)))
@@ -180,7 +185,8 @@ extension SpriteLayout {
                               blink: Bool,
                               reviews: Int,
                               reviewHealth: Health,
-                              readyToMerge: Int) -> SpriteLayout {
+                              readyToMerge: Int,
+                              flipped: Bool = false) -> SpriteLayout {
         var chips: [(sprite: Sprite, accent: Health)] = []
         if reviews > 0 {
             chips.append((Counter.chip(Counter.text(for: reviews)), reviewHealth))
@@ -204,16 +210,17 @@ extension SpriteLayout {
         let characterX = leftOverhang
 
         let bob = min(2, style.offset(frame: frame) * mascot.bobScale) * unit
-        var layers = [Layer(sprite: mascot.frame(eyes: blink ? .shut : style.eyes,
-                                                 frame: frame,
-                                                 sweeping: style.sweeps,
-                                                 breath: style.breath,
-                                                 powered: style.powered),
+        let drawn = mascot.frame(eyes: blink ? .shut : style.eyes,
+                                 frame: frame,
+                                 sweeping: style.sweeps,
+                                 breath: style.breath,
+                                 powered: style.powered)
+        var layers = [Layer(sprite: flipped ? drawn.flipped(keeping: mascot.upright) : drawn,
                             origin: Point(characterX, bob),
                             accent: style.health,
                             ramp: mascot.ramp(powered: style.powered))]
         if let spill = mascot.flameOverflow(frame: frame, breath: style.breath) {
-            layers.append(Layer(sprite: spill,
+            layers.append(Layer(sprite: flipped ? spill.flipped() : spill,
                                 origin: Point(characterX, bob + art.height),
                                 accent: style.health,
                                 ramp: mascot.ramp(powered: style.powered)))

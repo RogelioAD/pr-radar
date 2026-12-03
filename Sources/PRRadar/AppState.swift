@@ -1778,6 +1778,15 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Whether the badge's character faces the other way.
+    ///
+    /// Published, because the widget has to be redrawn and `PanelController`
+    /// re-measures the badge from the layout — a flip does not change the
+    /// width, but the thing that reads it does not know that.
+    @Published var mascotFlipped: Bool = Prefs.mascotFlipped {
+        didSet { Prefs.mascotFlipped = mascotFlipped }
+    }
+
     /// The cohort whose arrival has already been announced, or nil.
     ///
     /// Published so dismissing the banner re-lays the drawer out: the panel is
@@ -1877,15 +1886,26 @@ final class AppState: ObservableObject {
     /// framed from this without knowing what frame is on screen.
     ///
     /// nil when the mascot is off, which is what puts the original tile back.
+    /// The two numbers the badge carries, in one place.
+    ///
+    /// Read by `badgeLayout`, which is what the panel is *sized* from, and by
+    /// `BadgeView`, which is what is *drawn*. Those two disagreeing is a bug
+    /// with a very confusing symptom: the badge comes out framed for a
+    /// character with no chips, the chips are drawn underneath it, and the
+    /// frame clips them off — so the counts appear not to exist at all.
+    /// One property, read by both.
+    var badgeCounts: (reviews: Int, merge: Int) { (count, myPRsReadyToMerge) }
+
     var badgeLayout: SpriteLayout? {
         guard let mascot = selectedMascot else { return nil }
         return .widget(mascot: mascot,
                        style: spriteStyle,
                        frame: 0,
                        blink: false,
-                       reviews: count,
+                       reviews: badgeCounts.reviews,
                        reviewHealth: hasProblem || isPartial ? .neutral : worstStaleness.health,
-                       readyToMerge: myPRsReadyToMerge)
+                       readyToMerge: badgeCounts.merge,
+                       flipped: mascotFlipped)
     }
 
     /// Advances to the next character, then to off, then round again. The whole

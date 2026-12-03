@@ -133,6 +133,23 @@ public enum MascotCohort: String, CaseIterable, Sendable {
         }
     }
 
+    /// What the arrival banner says instead of the shelf's name.
+    ///
+    /// nil for every shelf but one, and the fallback is `title`, so this is
+    /// an opt-in rather than a second name everybody now has to keep in step
+    /// with the first. The room still calls the shelf by its title; this is
+    /// only the line on the strip that announces it.
+    ///
+    /// Marvel gets one because the shelf is a joke about a publisher and the
+    /// banner is the one place there is room to make it. It is Cyclops's,
+    /// who is already on the shelf: "To me, my X-Men!"
+    public var callToArms: String? {
+        switch self {
+        case .marvel: return "To me, my PRs!"
+        default:      return nil
+        }
+    }
+
     /// Ordered as the room stacks them: oldest first, yours last.
     public static let ordered: [MascotCohort] = [.og, .space, .october2026,
                                                 .december2026, .marvel,
@@ -176,7 +193,7 @@ public enum MascotID: String, CaseIterable, Sendable {
     case pine, pebble, dasher, nick
     /// The traced ones. Full-length figures rather than busts, which is what
     /// `headBox` exists to say.
-    case spidey, symbiote, doom, cyclops, hulk, thor, ironman
+    case spidey, symbiote, doom, cyclops, hulk, thor, ironman, reed
 
     /// The picker, for anyone who finds it by clicking: each character in
     /// turn, then off, then round again.
@@ -331,6 +348,32 @@ public struct Mascot: Identifiable, Sendable, Equatable {
     /// one clamps the badge back down — see `AppState.mascot`.
     public let tileCeiling: Double
 
+    /// A patch of the drawing that stays the right way round when the
+    /// character is turned round.
+    ///
+    /// nil for everybody but Mr Fantastic, and he needs it for the reason the
+    /// counter chips are never flipped either: there is a **numeral printed
+    /// on him**. Turning the figure round turns his chest four into a
+    /// backwards four, which does not read as a costume seen from the other
+    /// side — it reads as a bug, the same way a mirrored `12` would.
+    ///
+    /// Deliberately not a general rule about text in art. It is a rectangle
+    /// somebody measured, because the only way to know that a shape is a
+    /// numeral rather than a pattern is to be told.
+    public struct Upright: Sendable, Equatable {
+        public let x: Int
+        public let y: Int
+        public let width: Int
+        public let height: Int
+        public init(x: Int, y: Int, width: Int, height: Int) {
+            self.x = x
+            self.y = y
+            self.width = width
+            self.height = height
+        }
+    }
+    public let upright: Upright?
+
     /// Whether this character's tell is a **drawing** rather than a lamp.
     ///
     /// Everything that paints a tell — the idle's wave, the blink that
@@ -433,8 +476,10 @@ public struct Mascot: Identifiable, Sendable, Equatable {
                 headBox: HeadBox? = nil,
                 figureWidth: Int? = nil,
                 tileCeiling: Double = 1,
-                shadedTell: Bool = false) {
+                shadedTell: Bool = false,
+                upright: Upright? = nil) {
         self.shadedTell = shadedTell
+        self.upright = upright
         self.powered = powered
         self.poweredFace = poweredFace
         self.poweredRamp = poweredRamp
@@ -1516,7 +1561,7 @@ extension Mascot {
                                        boo, flit, gourd, rattle,
                                        pine, pebble, dasher, nick,
                                        spidey, symbiote, doom, cyclops, hulk,
-                                       thor, ironman]
+                                       thor, ironman, reed]
 
     /// The characters this build actually offers, in cast order.
     ///

@@ -887,6 +887,11 @@ final class MascotTests: XCTestCase {
 
 /// Reads digits back out of a rendered chip. A font that is subtly wrong looks
 /// like a rendering bug for a long time before anyone counts the pixels.
+///
+/// The digits are the `accent` cells, which is the inversion: the number
+/// carries the mood and the plate behind it is `glass`. It was the other way
+/// round, and the chip was a solid lozenge of tint with the count punched out
+/// of it.
 final class CounterGlyphTests: XCTestCase {
 
     private func readDigits(_ text: String) -> [[String]] {
@@ -894,7 +899,7 @@ final class CounterGlyphTests: XCTestCase {
         return text.enumerated().map { index, _ in
             (0..<PixelFont.digitHeight).map { y in
                 String((0..<PixelFont.digitWidth).map { x in
-                    chip[2 + index * 4 + x, y + 1] == .light ? "1" : "0"
+                    chip[2 + index * 4 + x, y + 1] == .accent ? "1" : "0"
                 })
             }
         }
@@ -907,6 +912,28 @@ final class CounterGlyphTests: XCTestCase {
         }
     }
 
+    /// The plate is a shade off its own ring rather than the same colour, so
+    /// it reads as a chip with an edge instead of one flat silhouette. There
+    /// is no halo on the badge — only a drop shadow — so that edge is the
+    /// whole of what separates it from a wallpaper.
+    func testThePlateIsNotTheSameColourAsItsRing() {
+        let chip = Counter.chip("7")
+        XCTAssertEqual(chip[1, 1], .glass, "the plate should be glass")
+        XCTAssertEqual(chip[1, 0], .outline, "the ring should be outline")
+        XCTAssertNotEqual(chip[1, 1], chip[1, 0])
+    }
+
+    /// And nothing in it is `light` any more. That slot is near-white and
+    /// fixed, so a digit drawn in it could not carry a mood at all.
+    func testNothingInTheChipIsDrawnInTheFixedWhite() {
+        let chip = Counter.chip("99+")
+        for y in 0..<chip.height {
+            for x in 0..<chip.width {
+                XCTAssertNotEqual(chip[x, y], .light, "(\(x), \(y))")
+            }
+        }
+    }
+
     func testMultiDigitChipsKeepTheirOrderAndSpacing() {
         XCTAssertEqual(readDigits("12"), [PixelFont.glyphs["1"]!, PixelFont.glyphs["2"]!])
         XCTAssertEqual(readDigits("99+"),
@@ -914,7 +941,7 @@ final class CounterGlyphTests: XCTestCase {
         // One blank column between digits, so they never run together.
         let chip = Counter.chip("99")
         for y in 1..<(Counter.height - 1) {
-            XCTAssertNotEqual(chip[5, y], .light, "digits are touching at row \(y)")
+            XCTAssertNotEqual(chip[5, y], .accent, "digits are touching at row \(y)")
         }
     }
 }
@@ -1196,13 +1223,54 @@ final class MascotCycleTests: XCTestCase {
         }
     }
 
-    /// And nobody else was dragged onto that path. The lamps want the old
-    /// behaviour — Spider-Man's sense is 249 of 270 cells at full tint, and
-    /// his flare is supposed to be flat.
-    func testOnlyIronManHasADrawnTell() {
+    /// And only the ones whose tells really are drawings. The lamps want the
+    /// old behaviour — Spider-Man's sense is 249 of 270 cells at full tint,
+    /// and his flare is supposed to be flat.
+    ///
+    /// Two, for opposite reasons. Iron Man's jets are 620 cells that flatten
+    /// into a shape with no inside; Mr Fantastic's badge is 111 cells that
+    /// flatten into a plain disc, losing the four that makes it his. Both
+    /// are art that a pass would otherwise paint over.
+    func testOnlyADrawnTellClaimsToBeOne() {
         let shaded = Mascot.all.filter(\.shadedTell)
-        XCTAssertEqual(shaded.map(\.id), [.ironman],
-                       "\(shaded.map(\.name)) claim a drawn tell; only Iron Man should")
+        XCTAssertEqual(Set(shaded.map(\.id)), [.ironman, .reed],
+                       "\(shaded.map(\.name)) claim a drawn tell")
+    }
+
+    /// The four stays black and legible in every state, because it is not a
+    /// tell.
+    ///
+    /// It was, for a version, and that is exactly what made it illegible.
+    /// The ring and the numeral are the same cells as far as the trace is
+    /// concerned — the four's top joins the ring, so no flood fill parts
+    /// them — which left only two ways to light the badge, and both lose the
+    /// numeral at badge size: tint the white and the black ring swallows it,
+    /// or tint the lot and two rungs of one hue read as a coloured circle
+    /// with a smudge in it.
+    ///
+    /// So the glyph is stamped in `outline`, which no pass repaints. This
+    /// pins that: the cells are there, and every state leaves them alone.
+    func testMrFantasticsFourSurvivesEveryPass() {
+        let reed = Mascot.reed
+        let four = reed.sprite.litPoints.filter {
+            reed.sprite[$0.x, $0.y] == .outline
+            && (60...71).contains($0.x) && (36...46).contains($0.y)
+        }
+        XCTAssertGreaterThan(four.count, 15,
+                             "the four is not drawn on his chest at all")
+        for (name, eyes, sweeping) in [("idling", EyePattern.open, false),
+                                       ("sweeping", .open, true),
+                                       ("wide-eyed", .wide, false),
+                                       ("asleep", .shut, false)] {
+            for tick in 0..<12 {
+                let grid = reed.frame(eyes: eyes, frame: tick, sweeping: sweeping)
+                for point in four {
+                    XCTAssertEqual(grid[point.x, point.y], .outline,
+                                   "the four is being painted over while "
+                                   + "\(name), frame \(tick)")
+                }
+            }
+        }
     }
 
     // MARK: - Who is allowed to be enormous
@@ -1248,7 +1316,7 @@ final class MascotCycleTests: XCTestCase {
         XCTAssertEqual(Mascot.cohort(.space).map(\.id), [.blip, .scoot, .wobble, .bloop])
         XCTAssertEqual(Mascot.cohort(.october2026).map(\.id), [.boo, .flit, .gourd, .rattle])
         XCTAssertEqual(Mascot.cohort(.marvel).map(\.id),
-                       [.spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .ironman])
+                       [.spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .ironman, .reed])
         XCTAssertEqual(Mascot.cohort(.december2026).map(\.id),
                        [.pine, .pebble, .dasher, .nick])
         XCTAssertEqual(Mascot.cohort(.custom).map(\.id), [],

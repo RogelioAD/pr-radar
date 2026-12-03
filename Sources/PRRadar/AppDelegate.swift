@@ -1139,6 +1139,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         visible.state = state.widgetVisible ? .on : .off
         visible.target = self
         menu.addItem(visible)
+
+        // Which way the character faces, and here for the same reason the
+        // size slider is: it is a fact about the thing being right-clicked
+        // rather than about the app. Where you park the badge decides it —
+        // a figure on the right-hand edge of the screen is drawn looking off
+        // it — and the result is only visible while looking at the badge.
+        //
+        // Only the character turns. The mood mark is a glyph and the counter
+        // chips are numbers, and a flipped 12 is not a number.
+        let facing = NSMenuItem(title: "Face the other way",
+                                action: #selector(menuToggleFlip),
+                                keyEquivalent: "")
+        facing.state = state.mascotFlipped ? .on : .off
+        facing.isEnabled = state.widgetVisible
+        facing.target = self
+        menu.addItem(facing)
         menu.addItem(.separator())
 
         menu.addItem(withTitle: "Open review requests on GitHub",
@@ -1238,6 +1254,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Turning it on shows the badge rather than the drawer: the drawer is
         // what the badge is for, and opening both at once would answer a
         // question nobody asked.
+    }
+
+    @objc private func menuToggleFlip() {
+        state.mascotFlipped.toggle()
     }
 
     @objc private func menuRefresh() { refreshNow() }

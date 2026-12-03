@@ -162,15 +162,35 @@ enum Layout {
     /// one `emptyStateHeight` carries a note about.
     static let castNoticeHeight: CGFloat = 52
 
-    /// The empty mark gutter on a banner perch, in points, so the row of
-    /// faces can close it up. Derived from the same arithmetic
-    /// `SpriteLayout.blockWidth` uses rather than measured off a screenshot.
-    static func noticeMascotGutter(for mascots: [Mascot], backingScale: CGFloat) -> CGFloat {
-        guard let first = mascots.first else { return 0 }
-        let unit = CGFloat(SpriteLayout.unit(for: first))
-        return (unit + CGFloat(Mark.width) * unit)
+    /// One slot in the banner's row of faces, in points.
+    ///
+    /// Every face gets the same pitch rather than its own width, which is
+    /// what the row needs the moment it starts moving: the cast's portraits
+    /// run 96 to 109 columns, and a carousel stepping by each face's own
+    /// width would arrive a little off every time and be visibly crooked
+    /// within a cycle. Taken from the widest, so nobody is clipped.
+    ///
+    /// The mark gutter is not in it. A perch reserves five units plus one
+    /// for a mark and `Mood.idle` draws none, so each face carries an empty
+    /// strip on its right — which the still row closed up with negative
+    /// spacing and this one simply lets overflow into the next slot. There
+    /// is nothing drawn in it to overlap.
+    static func noticeFaceSlot(for mascots: [Mascot], backingScale: CGFloat) -> CGFloat {
+        let widest = mascots.map(\.portraitWidth).max() ?? 48
+        return CGFloat(widest)
             * noticeMascotScale(for: mascots, backingScale: backingScale)
     }
+
+    /// How much of the strip the faces may have.
+    ///
+    /// What is left of the drawer once the rest of the row has been paid
+    /// for: 12pt of padding each side, 8pt before the caption, the caption
+    /// itself, 4pt of minimum spacer, and the 18pt dismiss button with its
+    /// own 8pt. The caption is the number that matters and it is measured
+    /// rather than guessed — "Pick one in the mascot room." sets 10.5pt
+    /// type to about 145 points, and it is the thing that actually says
+    /// where to go, so it is the thing the faces give way to.
+    static let noticeFaceRunway: CGFloat = drawerWidth - 24 - 8 - 145 - 4 - 18 - 8
 
     /// One scale for the whole row of them, taken from the tallest crop.
     ///

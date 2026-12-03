@@ -40,8 +40,20 @@ public enum Counter {
         4 * text.count + 3
     }
 
-    /// Outline, accent fill, light digits, corners knocked out so it reads as a
-    /// chip rather than a brick.
+    /// Dark plate, accent digits, corners knocked out so it reads as a chip
+    /// rather than a brick.
+    ///
+    /// **The number is the coloured thing, not the plate behind it.** It was
+    /// the other way round — accent fill, light digits — which made the chip
+    /// a solid lozenge of `Health.tint` with the count punched out of it. At
+    /// the badge's scale that is a lot of saturated colour for something
+    /// sitting next to a character who is already carrying the mood, and the
+    /// digits read as holes rather than as a number.
+    ///
+    /// The plate is `glass` rather than `outline`, so it is a shade off its
+    /// own ring and reads as a plate with an edge instead of one flat
+    /// silhouette. There is no halo on the badge — only a drop shadow — so
+    /// that edge is the whole of what separates it from a wallpaper.
     public static func chip(_ text: String) -> Sprite {
         let w = width(for: text), h = height
         var rows = Array(repeating: Array(repeating: Character("."), count: w), count: h)
@@ -53,7 +65,7 @@ public enum Counter {
         for y in 1..<(h - 1) {
             rows[y][0] = "k"
             rows[y][w - 1] = "k"
-            for x in 1..<(w - 1) { rows[y][x] = "a" }
+            for x in 1..<(w - 1) { rows[y][x] = "v" }
         }
         for (y, x) in [(0, 0), (0, w - 1), (h - 1, 0), (h - 1, w - 1)] { rows[y][x] = "." }
         for (y, x) in [(1, 0), (1, w - 1), (h - 2, 0), (h - 2, w - 1)] { rows[y][x] = "k" }
@@ -64,7 +76,7 @@ public enum Counter {
             for y in 0..<PixelFont.digitHeight {
                 for x in 0..<PixelFont.digitWidth
                 where Array(glyph[y])[x] == "1" {
-                    rows[y + 1][ox + x] = "w"
+                    rows[y + 1][ox + x] = "a"
                 }
             }
         }

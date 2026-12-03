@@ -3,6 +3,7 @@
 //
 //     swift run MascotPreview rattle /tmp/look.png
 //     swift run MascotPreview rattle /tmp/look.png --health bad --frame 3
+//     swift run MascotPreview reed /tmp/look.png --counts 12,3 --flipped
 //     swift run MascotPreview --sheet /tmp/sheet.png
 //
 // `Scripts/mascot.py --png` already does this for the characters drawn in
@@ -46,6 +47,19 @@ let cell = CGFloat(Int(flag("cell") ?? "9") ?? 9)
 /// Draw what the room and the notice draw: the head crop for a full-length
 /// figure, the whole thing for a bust.
 let head = arguments.contains("--head")
+/// Draw the whole floating widget — character, mark and counter chips —
+/// rather than the bare perch. `--counts 12,3` is the review count and the
+/// ready-to-merge count, which is the pair the badge actually carries.
+///
+/// Here because the chips had no preview at all: they are built in Swift,
+/// drawn through `SpriteLayout.widget`, and the only way to look at one was
+/// to install the app and have a review waiting.
+let counts: (reviews: Int, merge: Int)? = flag("counts").map { text in
+    let parts = text.split(separator: ",").map { Int($0) ?? 0 }
+    return (parts.first ?? 0, parts.count > 1 ? parts[1] : 0)
+}
+/// The character facing the other way, as the badge's own menu offers.
+let flipped = arguments.contains("--flipped")
 /// Everything that is not a flag or a flag's value.
 ///
 /// Worked out by walking the list rather than by filtering it. Filtering on
@@ -57,7 +71,7 @@ let positional: [String] = {
     for argument in arguments.dropFirst() {
         if skip { skip = false; continue }
         if argument.hasPrefix("--") {
-            skip = ["health", "frame", "cell"].contains(argument.dropFirst(2))
+            skip = ["health", "frame", "cell", "counts"].contains(argument.dropFirst(2))
             continue
         }
         out.append(argument)
@@ -170,9 +184,15 @@ if sheet {
         exit(1)
     }
     let mascot = Mascot.named(id)
-    let layout = SpriteLayout.perch(mascot: mascot, style: mood(for: health).style,
-                                    frame: frame, blink: false,
-                                    crop: head ? mascot.portraitCrop : nil)
+    let layout = counts.map {
+        SpriteLayout.widget(mascot: mascot, style: mood(for: health).style,
+                            frame: frame, blink: false,
+                            reviews: $0.reviews, reviewHealth: health,
+                            readyToMerge: $0.merge, flipped: flipped)
+    } ?? SpriteLayout.perch(mascot: mascot, style: mood(for: health).style,
+                            frame: frame, blink: false,
+                            crop: head ? mascot.portraitCrop : nil,
+                            flipped: flipped)
     let data = render((layout.width + pad * 2, layout.height + pad * 2)) { rect in
         draw(layout,
              in: NSRect(x: rect.minX + CGFloat(pad) * cell,

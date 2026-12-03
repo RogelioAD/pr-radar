@@ -171,6 +171,45 @@ public struct Sprite: Equatable, Sendable {
         self[x, y] = slot
     }
 
+    /// The same drawing facing the other way.
+    ///
+    /// Columns reversed and rows left alone, which is what "flip on the y
+    /// axis" means: the axis is the vertical one and the figure turns about
+    /// it. Nothing is re-shaded on the way — a traced figure is lit from
+    /// wherever the artist lit it, and swapping its highlights to the other
+    /// side would be repainting somebody's drawing rather than turning it
+    /// round.
+    ///
+    /// Applied to the character alone and never to the furniture. The mood
+    /// mark is a glyph and the counter chips are numbers, and a flipped `12`
+    /// is not a number.
+    /// `upright` is a patch that is turned back after the rest of the figure
+    /// has turned — a numeral printed on the character, which reads as a
+    /// mistake backwards however the rest of him is facing. Given in the
+    /// *original* drawing's coordinates, because that is where it was
+    /// measured.
+    public func flipped(keeping upright: Mascot.Upright? = nil) -> Sprite {
+        var out = self
+        for y in 0..<height {
+            for x in 0..<width {
+                out.cells[y * width + x] = cells[y * width + (width - 1 - x)]
+            }
+        }
+        guard let upright else { return out }
+        // Where that patch has landed: a box at x..<x+w is now at
+        // width-x-w..<width-x.
+        let left = width - upright.x - upright.width
+        for y in upright.y..<min(upright.y + upright.height, height) {
+            for offset in 0..<upright.width {
+                let from = left + upright.width - 1 - offset
+                let to = left + offset
+                guard (0..<width).contains(from), (0..<width).contains(to) else { continue }
+                out.cells[y * width + to] = cells[y * width + (width - 1 - from)]
+            }
+        }
+        return out
+    }
+
     public var litPoints: [Point] {
         (0..<height).flatMap { y in
             (0..<width).compactMap { x in self[x, y] == nil ? nil : Point(x, y) }

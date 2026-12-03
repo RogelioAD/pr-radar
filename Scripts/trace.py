@@ -527,6 +527,134 @@ def thrusters(rows):
     return [''.join(r) for r in out]
 
 
+# Mr Fantastic's chest four, **drawn rather than traced** — the one place on
+# this figure where the sheet is overruled.
+#
+# Everything else about him is the drawing resampled. This is not, and the
+# reason is arithmetic rather than taste. The emblem is a white disc with a
+# black ring and a black four, and at the shelf's 127 rows it lands on about
+# twelve cells square — at which size it is a third white and two thirds
+# black, because the ring and the numeral are strokes that do not thin when
+# the figure does.
+#
+# Three ways to light that were tried and two of them fail. Tint the white
+# and leave the black, and it reads as a dark blob with a couple of coloured
+# arcs on it. Tint the whole emblem and put the ring and numeral a rung down,
+# and at badge size the two rungs of one hue are a red circle with a smudge
+# in it — the four is gone, which is the entire point of the badge. There is
+# no third assignment, because the ring and the four are the same cells: the
+# numeral's top joins the ring, so no flood fill separates them either.
+#
+# So the disc is drawn: the fill in the accent, a rim a rung down, and
+# `FOUR` — the glyph this file already keeps for this logo — stamped through
+# it in `outline`. Black on tint at every size, and it stays black in every
+# state, because `outline` is not a tell and no pass repaints it.
+#
+# Measured off the trace so it lands where the art puts it: columns 60 to 71
+# on rows 36 to 46.
+EMBLEM = (60, 71, 36, 46)
+
+# Where the fill stops and the rim starts, in cells from the middle.
+_FILL, _RIM = 4.2, 5.6
+
+
+# Below this row he wears nothing white.
+#
+# The badge ends on row 46 and the streaks at his temples on 22, so anything
+# light and neutral further down is the compression inventing a reflection —
+# four single cells, on a boot and on a knee, and a white speck on a boot
+# that dark reads as a hole punched in it rather than as a highlight.
+#
+# Cleared by position rather than by isolation, which was the first rule and
+# the wrong one: five of the temple cells are single too, because the streak
+# is drawn a cell wide where it meets his hair.
+_WHITE_FLOOR = 50
+
+
+def emblem(rows):
+    """Draw the badge on his chest, and clear the white that is not his."""
+    x0, x1, y0, y1 = EMBLEM
+    out = [list(r) for r in rows]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    lit = 0
+    for y in range(y0, min(y1 + 1, len(out))):
+        for x in range(x0, min(x1 + 1, len(out[y]))):
+            gap = math.hypot(x - cx, y - cy)
+            if gap <= _FILL:
+                out[y][x] = 'a'
+            elif gap <= _RIM:
+                out[y][x] = 'N'
+            else:
+                continue
+            lit += 1
+    # Centred in the box by arithmetic rather than by a second pair of
+    # numbers to keep in step with the first.
+    gx = x0 + ((x1 - x0 + 1) - len(FOUR[0])) // 2
+    gy = y0 + ((y1 - y0 + 1) - len(FOUR)) // 2
+    for j, line in enumerate(FOUR):
+        for i, ch in enumerate(line):
+            if ch == '#':
+                out[gy + j][gx + i] = 'k'
+    if not 80 <= lit <= 140:
+        raise ValueError(
+            f"The chest badge came out {lit} cells. The box has drifted off "
+            f"his chest, or the figure has been rescaled without moving it.")
+
+    # Each speck takes the commonest slot around it rather than one written
+    # down here, so it closes up with whatever it was sitting in — a boot, a
+    # knee — instead of with a colour that happens to suit today's trace.
+    specks = 0
+    for y in range(_WHITE_FLOOR, len(out)):
+        for x in range(len(out[y])):
+            if out[y][x] not in 'we':
+                continue
+            near = [out[y + dy][x + dx]
+                    for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+                    if (dx or dy) and 0 <= y + dy < len(out)
+                    and 0 <= x + dx < len(out[y + dy])
+                    and out[y + dy][x + dx] not in '.we']
+            if near:
+                out[y][x] = max(set(near), key=near.count)
+                specks += 1
+    if specks > 12:
+        raise ValueError(
+            f"{specks} white cells below row {_WHITE_FLOOR}. That is a part "
+            f"of him drawn in white rather than a speck, and clearing it is "
+            f"no longer the right call.")
+    return [''.join(r) for r in out]
+
+
+# The page, and the halo where it meets him: page blended with suit, and
+# desaturated by the blending, which is what tells it from a real highlight.
+# Listed so the mode lands on it and the cell is dropped, rather than tracing
+# in as a rim of pale blue round the figure.
+REED_PAGE = {
+    (111, 165, 254), (117, 163, 235), (104, 155, 238), (112, 155, 219),
+    (106, 139, 195), (94, 129, 184), (90, 137, 218), (88, 120, 167),
+    (78, 122, 205), (79, 110, 187),
+}
+
+REED_SNAP = [
+    (111, 165, 254), (117, 163, 235), (104, 155, 238), (112, 155, 219),
+    (106, 139, 195), (94, 129, 184), (90, 137, 218), (88, 120, 167),
+    (78, 122, 205), (79, 110, 187), (33, 97, 199), (6, 25, 106),
+    (14, 34, 60), (15, 37, 81), (9, 38, 120), (4, 16, 88), (16, 48, 97),
+    (5, 50, 142), (18, 47, 127), (21, 58, 141), (23, 72, 163),
+    (14, 79, 179), (39, 80, 160), (18, 87, 192), (30, 85, 179),
+    (33, 97, 199), (48, 96, 181), (33, 103, 215), (49, 107, 204),
+    (47, 112, 218), (43, 116, 230), (53, 125, 234), (48, 125, 250),
+    (12, 13, 19), (4, 17, 39), (19, 22, 35), (8, 21, 53), (7, 9, 4),
+    (38, 36, 31), (60, 38, 21), (31, 31, 48), (41, 43, 67), (34, 52, 86),
+    (59, 59, 86), (36, 61, 106), (49, 70, 111), (37, 74, 134),
+    (51, 80, 156), (56, 93, 167), (73, 72, 104), (94, 96, 97),
+    (120, 125, 125), (253, 201, 150), (244, 191, 141), (226, 180, 136),
+    (222, 163, 116), (206, 155, 111), (197, 144, 87), (184, 126, 76),
+    (156, 111, 78), (140, 89, 50), (125, 100, 73), (115, 68, 37),
+    (91, 57, 31), (243, 231, 241), (239, 232, 229), (221, 213, 207),
+    (215, 212, 213), (211, 197, 183), (199, 191, 196), (171, 173, 174),
+    (160, 160, 167), (145, 143, 147),
+]
+
 FIGURES = {
     'fire': dict(centre=159, top=60),
     'suit': dict(centre=506, top=36),
@@ -706,6 +834,40 @@ FIGURES = {
                     page=frozenset(), block=1,
                     centre=64, top=27, source_top=27, baseline=140,
                     span=113, head_row=1),
+    # Mr Fantastic, braced with both fists up, on a flat cornflower page.
+    #
+    # The sheet draws him and the Thing side by side, so `bounds` cuts at
+    # column 235: his raised fist is the last of him and the Thing's starts
+    # eight pixels later. Nothing else on the sheet is in his columns, so
+    # there is no `vbounds` to write.
+    #
+    # **Damaged like Doom's and recovered like Doom's.** It is a JPEG of
+    # 49,733 colours for a drawing made of about fifty, and the first guess
+    # was wrong in an instructive way: folding column-to-column change energy
+    # peaks at 8, which says an 8x upscale and Thor's block-median treatment.
+    # It is not one. Run lengths along a row come in ones to fives, and
+    # searching the 64 block phases moves the within-block variance by 6% —
+    # there is no block grid under this, only a drawing at its own resolution
+    # with the compression sitting on top. The peak at 8 is the artist's
+    # stroke width, not a grid.
+    #
+    # So the palette is recovered by clustering a 3x3-median copy of him,
+    # which is what takes the ringing off before anything is counted: 54
+    # entries covering 97% of his pixels, grouped into the suit's ten blues,
+    # the gloves' and boots' desaturated darks, his skin and hair, and the
+    # whites of the emblem and his temples.
+    #
+    # He is 187 x 223, an aspect of 0.84, so at the shelf's 127 rows he comes
+    # out 106 columns and goes in the 144 frame Cyclops, the Hulk and Iron
+    # Man already use. Scaled *down*, 1.76 source pixels to the cell, which
+    # is the thin end of what snapping can carry -- three or four votes a
+    # cell rather than Doom's two dozen -- and it holds because the entries
+    # are dense enough that a strayed pixel still lands on a neighbour of the
+    # colour it strayed from.
+    'reed': dict(sheet='mr-fantastic.png', palette='reed', width=144,
+                 page=REED_PAGE, snap=REED_SNAP, bounds=(46, 235),
+                 centre=142, top=79, source_top=79, baseline=302,
+                 span=127, head_row=8),
     'thor': dict(sheet='thor.png', palette='thor', width=176,
                  page={(3, 3, 3)}, snap=THOR_SNAP,
                  centre=320, top=0, source_top=0, baseline=472,
@@ -1069,6 +1231,10 @@ def trace(kind):
     if spec.get('palette') == 'hulk':
         return by_table(grid, HULK_SLOTS, HULK_RAMP, 'HULK_SLOTS')
 
+    if spec.get('palette') == 'reed':
+        rows, ramp = by_table(grid, REED_SLOTS, REED_RAMP, 'REED_SLOTS')
+        return emblem(rows), ramp
+
     if spec.get('palette') == 'ironman':
         rows, ramp = by_table(grid, IRONMAN_SLOTS, IRONMAN_RAMP,
                               'IRONMAN_SLOTS')
@@ -1386,6 +1552,70 @@ IRONMAN_RAMP = [(0.282, 0.047, 0.039), (0.353, 0.055, 0.047),
                 (0.604, 0.110, 0.094), (0.980, 0.325, 0.325)]
 
 
+# **The suit takes the ramp**, which on this sheet is not close: ten blues
+# against four of anything else, over three quarters of his drawn pixels, and
+# it is the costume rather than trim on it. The gloves, boots and belt are
+# separated from the suit's dark end **by saturation rather than luminance**,
+# the split Thor's gold needed — they run the same blue-violet hues at 0.17 to
+# 0.35 saturation while the suit's darkest shadow is still above 0.6, and
+# sorted by brightness alone his boots came back as more suit.
+#
+# They land on `glass` and `ink` rather than on the ramp's bottom rungs, which
+# keeps them reading as a different material instead of as more shadow. The
+# knuckle highlights were on `silverShade` for a version and had to come down:
+# at 0.53 luminance against a drawn 0.30 his gloves read as chrome.
+#
+# **The skin gets three slots for eleven tones** and that is simply what the
+# palette has — `cream`, `bronze`, `bronzeShade` are the warm ladder, and the
+# first cut put the top three tones on `cream` and washed his face out at
+# 0.93 against a drawn 0.79. Only the two brightest are cream now. His hair
+# shares `bronzeShade` with the deepest skin shadow, which at a head of
+# twenty-odd cells is a merge nobody can see.
+REED_SLOTS = {
+    # The suit, deepest first. The dominant tone is (33, 97, 199) at a fifth
+    # of him, and it sits on `base` where a dominant tone belongs.
+    (6, 25, 106):     'D', (14, 34, 60):   'D', (15, 37, 81):   'D',
+    (9, 38, 120):     'D', (4, 16, 88):    'D',
+    (16, 48, 97):     'S', (5, 50, 142):   'S', (18, 47, 127):  'S',
+    (21, 58, 141):    'B', (23, 72, 163):  'B', (14, 79, 179):  'B',
+    (39, 80, 160):    'H', (18, 87, 192):  'H', (30, 85, 179):  'H',
+    (33, 97, 199):    'H', (48, 96, 181):  'H', (33, 103, 215): 'H',
+    (49, 107, 204):   'W', (47, 112, 218): 'W', (43, 116, 230): 'W',
+    # 8% of him, which is how much of a front-lit figure is lit.
+    (53, 125, 234):   'X', (48, 125, 250): 'X',
+    # The gloves, the boots and the belt.
+    (12, 13, 19):     'k', (4, 17, 39):    'k', (19, 22, 35):   'k',
+    (8, 21, 53):      'k', (7, 9, 4):      'k', (38, 36, 31):   'k',
+    (60, 38, 21):     'k',
+    (31, 31, 48):     'v',
+    (41, 43, 67):     't', (34, 52, 86):   't', (59, 59, 86):   't',
+    (36, 61, 106):    't', (49, 70, 111):  't', (37, 74, 134):  't',
+    (51, 80, 156):    't', (56, 93, 167):  't', (73, 72, 104):  't',
+    (94, 96, 97):     't', (120, 125, 125): 't',
+    # His face and hair.
+    (253, 201, 150):  'c', (244, 191, 141): 'c',
+    (226, 180, 136):  'z', (222, 163, 116): 'z', (206, 155, 111): 'z',
+    (197, 144, 87):   'z',
+    (184, 126, 76):   'x', (156, 111, 78): 'x', (140, 89, 50):  'x',
+    (125, 100, 73):   'x', (115, 68, 37):  'x', (91, 57, 31):   'x',
+    # The emblem and the streaks at his temples, which are the same white.
+    # `emblem()` is what tells them apart, and it has to be the box: there is
+    # no colour here that is the badge and not his hair.
+    (243, 231, 241):  'w', (239, 232, 229): 'w', (221, 213, 207): 'w',
+    (215, 212, 213):  'w', (211, 197, 183): 'w', (199, 191, 196): 'w',
+    (171, 173, 174):  'e', (160, 160, 167): 'e', (145, 143, 147): 'e',
+}
+
+# Six rungs, the sheet's own, untouched. He is the first figure on this shelf
+# that needed no lift at the bottom: his deepest blue is 0.112 luminance but
+# it is a *saturated* navy rather than a near-neutral, so it holds its hue
+# against the drawer's material where Thor's and Iron Man's greyed out.
+# Cyclops ships a deep of 0.110 for the same reason.
+REED_RAMP = [(0.024, 0.098, 0.416), (0.082, 0.227, 0.553),
+             (0.090, 0.282, 0.639), (0.129, 0.380, 0.780),
+             (0.169, 0.455, 0.902), (0.188, 0.490, 0.980)]
+
+
 def by_table(grid, slots, ramp, who):
     """Map each sampled cell straight onto its slot."""
     rows = []
@@ -1469,7 +1699,7 @@ if __name__ == '__main__':
     from mascot import png, swift
     import mascot
     for kind in ('fire', 'suit', 'sue', 'spidey', 'symbiote', 'doom',
-                 'cyclops', 'hulk', 'thor', 'ironman'):
+                 'cyclops', 'hulk', 'thor', 'ironman', 'reed'):
         # Per figure, not once: `mascot` works in module-level W/H and Doom's
         # frame is wider than everybody's.
         mascot.format(FIGURES[kind].get('width', CELLS_W), CELLS_H)

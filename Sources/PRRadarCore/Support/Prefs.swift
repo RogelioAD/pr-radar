@@ -33,6 +33,7 @@ public enum Prefs {
         static let notifiedUpdate = "update.notifiedVersion"
         static let mascot = "mascot.choice"
         static let seenCastNotice = "mascot.seenCastNotice"
+        static let mascotFlipped = "mascot.flipped"
         static let trophies = "trophies.state"
         static let drawerRoom = "drawer.room"
         static let drawerPinned = "drawer.pinned"
@@ -234,6 +235,16 @@ public enum Prefs {
     ///
     /// The cohort rather than a boolean, so the next group of characters is
     /// news again instead of inheriting a flag set years earlier.
+    /// Whether the badge's character is drawn facing the other way.
+    ///
+    /// Off by default: every character is drawn facing the way its artist
+    /// drew it, and turning one round is a preference about where on the
+    /// screen you park the badge rather than a better default.
+    public static var mascotFlipped: Bool {
+        get { defaults.bool(forKey: Key.mascotFlipped) }
+        set { defaults.set(newValue, forKey: Key.mascotFlipped) }
+    }
+
     public static var seenCastNotice: String? {
         get { defaults.string(forKey: Key.seenCastNotice) }
         set { defaults.set(newValue, forKey: Key.seenCastNotice) }

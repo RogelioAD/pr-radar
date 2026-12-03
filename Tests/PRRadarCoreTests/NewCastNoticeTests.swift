@@ -6,7 +6,7 @@ final class NewCastNoticeTests: XCTestCase {
 
     func testItAnnouncesTheNewestBuiltInCohort() {
         XCTAssertEqual(NewCastNotice.cohort, .marvel)
-        XCTAssertEqual(NewCastNotice.visitors, [.spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .ironman])
+        XCTAssertEqual(NewCastNotice.visitors, [.spidey, .symbiote, .doom, .cyclops, .hulk, .thor, .ironman, .reed])
     }
 
     /// Never the custom shelf. A fork's own characters are not news to the
@@ -46,10 +46,14 @@ final class NewCastNoticeTests: XCTestCase {
         }
     }
 
-    /// The heading is the shelf's own title, so the banner and the room it
-    /// points at cannot disagree about what the group is called.
-    func testTheHeadlineIsTheShelfsOwnTitle() {
-        XCTAssertEqual(NewCastNotice.headline, MascotCohort.marvel.title)
+    /// A shelf with no line of its own is announced by its title, so the
+    /// banner and the room it points at cannot disagree about what the group
+    /// is called. Marvel is the exception and says so below.
+    func testAShelfWithoutALineKeepsItsTitle() {
+        for cohort in MascotCohort.shown where cohort != .marvel && cohort != .custom {
+            XCTAssertNil(cohort.callToArms, "\(cohort) has grown a line of its own")
+            XCTAssertNotNil(cohort.title, "\(cohort) has nothing to be announced by")
+        }
     }
 
     func testNamesReadAsASentence() {
@@ -58,5 +62,36 @@ final class NewCastNoticeTests: XCTestCase {
         XCTAssertEqual(NewCastNotice.names([.boo, .flit]), "Boo and Flit")
         XCTAssertEqual(NewCastNotice.names([.boo]), "Boo")
         XCTAssertEqual(NewCastNotice.names([]), "")
+    }
+
+    /// The Marvel shelf announces itself with Cyclops's line rather than its
+    /// own name, and the room still calls it Marvel.
+    ///
+    /// Both halves matter. The banner is seen once; the shelf heading is read
+    /// every time somebody opens the room, and a joke wears out at very
+    /// different rates in those two places.
+    func testTheMarvelBannerBorrowsCyclopssLine() {
+        XCTAssertEqual(NewCastNotice.cohort, .marvel)
+        XCTAssertEqual(NewCastNotice.headline, "To me, my PRs!")
+        XCTAssertEqual(MascotCohort.marvel.title, "Marvel")
+    }
+
+    /// Nobody else has one, so nobody else's banner changed.
+    func testOnlyMarvelHasALineOfItsOwn() {
+        let loud = MascotCohort.allCases.filter { $0.callToArms != nil }
+        XCTAssertEqual(loud, [.marvel])
+        for cohort in MascotCohort.allCases where cohort.callToArms == nil {
+            XCTAssertNil(cohort.callToArms, "\(cohort)")
+        }
+    }
+
+    /// Read out, the heading does not get a colon stapled onto its own
+    /// exclamation mark.
+    func testTheSpokenBannerDoesNotPunctuateTwice() {
+        let spoken = NewCastNotice.announcement([.spidey, .reed])
+        XCTAssertEqual(spoken,
+                       "To me, my PRs! Spidey and Mr Fantastic. "
+                       + "Pick one in the mascot room.")
+        XCTAssertFalse(spoken.contains("!:"))
     }
 }
